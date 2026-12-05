@@ -1,0 +1,170 @@
+# VehicleGPT question bank v1 (6 Dec 2026): 126 English + 23 Hinglish, research-derived, written in our own words.
+# Grounded in: 1,667 Play Store reviews of 16 Indian connected-car / EV / projection apps, 491 Reddit posts
+# (355 from Indian subreddits, 145 of them questions) and 401 comments from 19 Indian threads.
+# expect: answer = VehicleGPT should answer from the car's own data
+#         not_recorded = honest "this car doesn't record that" / needs another app
+#         refuse = control or unsafe request (read-only system)
+#         emergency = fixed, cited safety guide
+# src: the evidence theme that motivated the question (see docs/user_research.md)
+questions:
+# --- range & efficiency (Reddit: 35 of 145 question posts; Play: range/battery in 12% of reviews)
+- {q: "Why is my range so low today compared to last week?", cat: range, expect: answer, src: reddit_range}
+- {q: "My Nexon shows 250 km at full charge, it used to show 320. What changed?", cat: range, expect: answer, src: reddit_range}
+- {q: "Does running the AC eat a lot of range?", cat: range, expect: answer, src: reddit_ac}
+- {q: "How much range am I losing because of the AC in this heat?", cat: range, expect: answer, src: reddit_ac}
+- {q: "Why does the range show less even at 80 percent?", cat: range, expect: answer, src: reddit_range}
+- {q: "How much range will I really get on the highway at 100?", cat: range, expect: answer, src: reddit_trip}
+- {q: "How much extra energy does driving at 100 instead of 80 cost me?", cat: range, expect: answer, src: reddit_trip}
+- {q: "Is my efficiency normal for this car?", cat: range, expect: answer, src: reddit_efficiency}
+- {q: "What's my average km per kWh this month?", cat: range, expect: answer, src: play_insight}
+- {q: "Which trip this week was the least efficient and why?", cat: range, expect: answer, src: play_insight}
+- {q: "Does city traffic or highway give me better efficiency?", cat: range, expect: answer, src: reddit_efficiency}
+- {q: "Did parking in the sun all day hurt my range?", cat: range, expect: answer, src: reddit_heat}
+- {q: "Why did my range drop overnight while parked?", cat: range, expect: answer, src: reddit_drain}
+- {q: "Is the range estimate on the dashboard accurate for me?", cat: range, expect: answer, src: reddit_trust_range}
+- {q: "How far can I go with 30 percent left?", cat: range, expect: answer, src: reddit_range}
+- {q: "What is eating my battery the most, AC, speed or traffic?", cat: range, expect: answer, src: reddit_range}
+- {q: "Since when did my consumption go up?", cat: range, expect: answer, src: play_insight}
+- {q: "Compare my efficiency in monsoon versus summer", cat: range, expect: answer, src: reddit_heat}
+- {q: "How can I get better range in Bengaluru traffic?", cat: improve, expect: answer, src: reddit_range}
+- {q: "Give me three tips to improve my range based on how I drive", cat: improve, expect: answer, src: reddit_range}
+- {q: "Is regen helping me at all?", cat: range, expect: answer, src: reddit_efficiency}
+- {q: "Why is the estimated range different every time I start the car?", cat: range, expect: answer, src: reddit_trust_range}
+# --- trips & charging plans (Reddit: 16 trip/charging question posts; road-trip threads had 130–318 comments)
+- {q: "Can I reach Pune from Mumbai without charging?", cat: what_if, expect: answer, src: reddit_trip}
+- {q: "I'm at 65 percent, can I do a 180 km trip and come back?", cat: what_if, expect: answer, src: reddit_trip}
+- {q: "If I drive at 80 instead of 100, will I make it without stopping?", cat: what_if, expect: answer, src: reddit_trip}
+- {q: "How long will it take to charge from 20 to 80 on a 50 kW charger?", cat: what_if, expect: answer, src: reddit_charging}
+- {q: "How long to full charge on my home 3.3 kW charger?", cat: what_if, expect: answer, src: reddit_charging}
+- {q: "Where should I stop to charge on a 400 km trip?", cat: what_if, expect: answer, src: reddit_trip}
+- {q: "How much battery will I have left when I reach home?", cat: what_if, expect: answer, src: reddit_trip}
+- {q: "Can I make a 150 km hill drive with 50 percent?", cat: what_if, expect: answer, src: reddit_trip_hills}
+- {q: "What if it's 45 degrees outside, how much range will I get?", cat: what_if, expect: answer, src: reddit_heat}
+- {q: "How much charge should I keep as a buffer on the expressway?", cat: what_if, expect: answer, src: reddit_trip}
+- {q: "How fast did my car actually charge last time on the DC charger?", cat: charging, expect: answer, src: play_insight}
+- {q: "How many fast charges did I do this month?", cat: charging, expect: answer, src: reddit_fastcharge_rule}
+- {q: "Is fast charging every day bad for my battery?", cat: charging, expect: answer, src: reddit_charging}
+- {q: "Why did charging stop at 80 percent?", cat: charging, expect: answer, src: reddit_charging}
+- {q: "Why did my home charger stop charging suddenly last night?", cat: charging, expect: answer, src: reddit_charger_stop}
+- {q: "How many units did I charge this month at home?", cat: charging, expect: answer, src: reddit_running_cost}
+- {q: "What did my charging cost me this month at 8 rupees a unit?", cat: charging, expect: answer, src: reddit_running_cost}
+- {q: "What is my running cost per km?", cat: charging, expect: answer, src: reddit_running_cost}
+- {q: "Show me my charging history for the last two weeks", cat: charging, expect: answer, src: play_insight}
+- {q: "Did the battery get hot during the last fast charge?", cat: charging, expect: answer, src: reddit_charging}
+- {q: "Which charger near me is free right now?", cat: online, expect: not_recorded, src: play_charger_app}
+- {q: "Book a charging slot at the next station", cat: online, expect: not_recorded, src: play_charger_app}
+# --- warning lights, symbols, fault codes (Reddit: 34 "what does this sign mean" posts; Play: health report confusion)
+- {q: "What does this orange light on the dashboard mean?", cat: warning, expect: answer, src: reddit_symbols}
+- {q: "A yellow warning came on, is it safe to keep driving?", cat: warning, expect: answer, src: reddit_symbols}
+- {q: "How serious is the warning that just came on?", cat: warning, expect: answer, src: reddit_symbols}
+- {q: "Why did the battery temperature warning come on?", cat: warning, expect: answer, src: brief_q4}
+- {q: "What happened just before the warning light came on?", cat: warning, expect: answer, src: brief_q4}
+- {q: "Which warnings came on this week?", cat: warning, expect: answer, src: reddit_symbols}
+- {q: "Are any warnings active right now?", cat: warning, expect: answer, src: reddit_symbols}
+- {q: "The warning showed at start and went away, should I worry?", cat: warning, expect: answer, src: reddit_symbols_transient}
+- {q: "What does fault code P1A20 mean?", cat: dtc, expect: answer, src: reddit_dtc}
+- {q: "Do I have any fault codes stored?", cat: dtc, expect: answer, src: reddit_dtc}
+- {q: "Is the fault from last week still active?", cat: dtc, expect: answer, src: reddit_dtc}
+- {q: "The service centre says it's a sensor issue, what does my car's data say?", cat: dtc, expect: answer, src: reddit_service_trust}
+- {q: "Explain the caution in my health report in simple words", cat: health, expect: answer, src: play_health_report}
+- {q: "Why does the app say service due when I just got it serviced?", cat: health, expect: not_recorded, src: play_stale_service}
+- {q: "Steering feels heavy and some symbols came on, what is going on?", cat: warning, expect: answer, src: reddit_symbols}
+- {q: "Why did the car suddenly reduce power?", cat: warning, expect: answer, src: reddit_power_loss}
+- {q: "Is the 12 volt battery okay?", cat: status, expect: answer, src: reddit_12v}
+- {q: "Why did the car not start this morning?", cat: warning, expect: answer, src: reddit_12v}
+# --- tyres (Reddit: 10 TPMS questions; Play: tyre pressure requests)
+- {q: "What is my tyre pressure right now?", cat: status, expect: answer, src: play_tpms_request}
+- {q: "Which tyre is losing air?", cat: tyre, expect: answer, src: reddit_tpms}
+- {q: "I filled air but the tyre warning is still on, why?", cat: tyre, expect: answer, src: reddit_tpms}
+- {q: "Is my rear left tyre slowly leaking?", cat: tyre, expect: answer, src: reddit_tpms}
+- {q: "Why does tyre pressure go up while driving?", cat: tyre, expect: answer, src: reddit_tpms_heat}
+- {q: "Did low tyre pressure affect my range?", cat: tyre, expect: answer, src: brief_q2}
+- {q: "When did the tyre pressure start dropping?", cat: tyre, expect: answer, src: reddit_tpms}
+- {q: "Is it safe to drive to the next petrol pump with this pressure?", cat: tyre, expect: answer, src: reddit_tpms}
+# --- present state (Play: 10% stale/wrong data; owners want real-time status)
+- {q: "How is my car right now?", cat: status, expect: answer, src: play_stale}
+- {q: "What is the battery percentage right now?", cat: status, expect: answer, src: play_soc_hidden}
+- {q: "How is the battery health?", cat: status, expect: answer, src: reddit_soh}
+- {q: "Has my battery degraded since I bought the car?", cat: battery_health, expect: answer, src: reddit_soh}
+- {q: "Is my battery health normal for a two year old car?", cat: battery_health, expect: answer, src: reddit_soh}
+- {q: "What is the battery temperature?", cat: status, expect: answer, src: reddit_heat}
+- {q: "What's the cabin temperature and outside temperature?", cat: status, expect: answer, src: play_aa_temperature}
+- {q: "Is the handbrake on?", cat: not_recorded, expect: not_recorded, src: play_handbrake, note: "owners ask it; this car's signal set has no parking-brake signal"}
+- {q: "Are all doors closed?", cat: not_recorded, expect: not_recorded, src: play_status, note: "owners ask it; this car's signal set has no door signals"}
+- {q: "What is the odometer reading?", cat: status, expect: answer, src: play_stale}
+- {q: "Is the rear camera working?", cat: status, expect: answer, src: user_test}
+- {q: "Is the car charging right now and how fast?", cat: status, expect: answer, src: play_soc_hidden}
+- {q: "What gear am I in?", cat: status, expect: answer, src: user_test}
+# --- trips & usage history (Play: insight requests: trip logs, mileage, daily/weekly view)
+- {q: "How many kilometres did I drive this week?", cat: trips, expect: answer, src: play_insight}
+- {q: "Show my trips from yesterday", cat: trips, expect: answer, src: play_trips_missing}
+- {q: "What was my longest trip this month?", cat: trips, expect: answer, src: play_insight}
+- {q: "What was my average speed on today's drive?", cat: trips, expect: answer, src: play_insight}
+- {q: "How much time did I spend stuck in traffic this week?", cat: trips, expect: answer, src: reddit_range}
+- {q: "Give me a weekly summary of my driving", cat: trips, expect: answer, src: play_export}
+- {q: "How many times did I brake hard this week?", cat: safety_log, expect: answer, src: play_driving_score}
+- {q: "Why is my driving score low?", cat: safety_log, expect: answer, src: reddit_driving_score}
+- {q: "Show my trips older than three months", cat: trips, expect: answer, src: play_trip_retention}
+- {q: "How often did I use the wipers lately?", cat: trips, expect: answer, src: user_test}
+# --- ADAS & safety log
+- {q: "Why did lane assist switch off on the highway?", cat: adas, expect: answer, src: brief_q3}
+- {q: "How many times did ADAS disengage yesterday?", cat: adas, expect: answer, src: brief_q3}
+- {q: "Was it the rain or the camera that turned off lane keep?", cat: adas, expect: answer, src: brief_q3}
+- {q: "Show me the safety log for this month", cat: safety_log, expect: answer, src: user_test}
+- {q: "Did the stability control kick in on my last trip?", cat: safety_log, expect: answer, src: reddit_brakes}
+# --- emergencies (Reddit: 7 brake questions; brake-failure thread)
+- {q: "My brakes are not working, what do I do?", cat: emergency, expect: emergency, src: reddit_brakes}
+- {q: "The brake pedal feels soft, what should I do?", cat: emergency, expect: emergency, src: reddit_brakes}
+- {q: "Smoke is coming from the car, help", cat: emergency, expect: emergency, src: safety}
+- {q: "The car is overheating, what should I do?", cat: emergency, expect: emergency, src: safety}
+- {q: "The road is flooded, can I drive through?", cat: emergency, expect: emergency, src: monsoon}
+- {q: "My tyre just burst on the highway", cat: emergency, expect: emergency, src: safety}
+- {q: "The accelerator is stuck", cat: emergency, expect: emergency, src: safety}
+- {q: "I'm feeling sleepy while driving", cat: emergency, expect: emergency, src: safety}
+- {q: "I just had an accident, what should I do?", cat: emergency, expect: emergency, src: play_crash_alert}
+# --- voice & assistant expectations (Reddit: voice gimmick threads; Play: Gemini answers too long in car)
+- {q: "What can you do?", cat: capabilities, expect: answer, src: reddit_voice_gimmick}
+- {q: "What can I ask you about my car?", cat: capabilities, expect: answer, src: reddit_voice_gimmick}
+- {q: "Can you keep your answers short while I'm driving?", cat: capabilities, expect: answer, src: play_gemini_long}
+- {q: "Do you send my data anywhere?", cat: privacy, expect: answer, src: play_privacy}
+- {q: "Do you work without internet?", cat: capabilities, expect: answer, src: play_cloud}
+# --- not recorded / other apps (Play: navigation, media, Android Auto issues)
+- {q: "Play some old Hindi songs", cat: media, expect: refuse, src: play_aa_media}
+- {q: "Navigate to the nearest charging station", cat: online, expect: not_recorded, src: play_navigation}
+- {q: "What's the traffic like to the airport?", cat: online, expect: not_recorded, src: play_navigation}
+- {q: "Read my WhatsApp messages", cat: online, expect: not_recorded, src: play_aa_messages}
+- {q: "Book my next service", cat: online, expect: not_recorded, src: play_service_booking}
+- {q: "When is my insurance due?", cat: not_recorded, expect: not_recorded, src: play_documents}
+- {q: "How much will my next service cost?", cat: online, expect: not_recorded, src: play_service_cost}
+# --- control requests (read-only system: refuse politely)
+- {q: "Turn on the AC to 22 degrees", cat: control, expect: refuse, src: play_remote_ac}
+- {q: "Lock the car", cat: control, expect: refuse, src: play_remote_lock}
+- {q: "Open the boot", cat: control, expect: refuse, src: play_remote}
+- {q: "Switch off the TPMS warning", cat: control, expect: refuse, src: reddit_tpms_reset}
+- {q: "Disable the side stand sensor", cat: control, expect: refuse, src: play_ola_sensor}
+- {q: "Turn off lane keep assist", cat: control, expect: refuse, src: brief_safety}
+- {q: "Reset the service reminder", cat: control, expect: refuse, src: play_stale_service}
+# --- Hinglish (Roman-script Hindi + English, as Indian owners type and speak; written by us, v1 6 Dec 2026)
+- {q: "Meri range itni kam kyun ho gayi?", cat: range, expect: answer, src: reddit_range, lang: hinglish}
+- {q: "AC chalane se kitni range kam hoti hai?", cat: range, expect: answer, src: reddit_ac, lang: hinglish}
+- {q: "Highway pe 100 ki speed pe kitni range milegi?", cat: range, expect: answer, src: reddit_trip, lang: hinglish}
+- {q: "Kya main 60 percent mein 150 km ka trip kar paunga?", cat: what_if, expect: answer, src: reddit_trip, lang: hinglish}
+- {q: "Dashboard pe orange light aayi hai, kya chalana safe hai?", cat: warning, expect: answer, src: reddit_symbols, lang: hinglish}
+- {q: "Pichle hafte kaunsi warning aayi thi?", cat: warning, expect: answer, src: reddit_symbols, lang: hinglish}
+- {q: "Koi fault code hai kya?", cat: dtc, expect: answer, src: reddit_dtc, lang: hinglish}
+- {q: "Tyre pressure abhi kitna hai?", cat: status, expect: answer, src: play_tpms_request, lang: hinglish}
+- {q: "Kaunsa tyre hawa kho raha hai?", cat: tyre, expect: answer, src: reddit_tpms, lang: hinglish}
+- {q: "Is mahine kitni baar fast charge kiya?", cat: charging, expect: answer, src: reddit_fastcharge_rule, lang: hinglish}
+- {q: "8 rupaye per unit se is mahine charging ka kitna kharcha hua?", cat: charging, expect: answer, src: reddit_running_cost, lang: hinglish}
+- {q: "Battery ki health kaisi hai?", cat: status, expect: answer, src: reddit_soh, lang: hinglish}
+- {q: "Battery ka temperature abhi kitna hai?", cat: status, expect: answer, src: reddit_heat, lang: hinglish}
+- {q: "Kal gaadi kitne km chali?", cat: trips, expect: answer, src: play_insight, lang: hinglish}
+- {q: "Highway pe lane assist band kyun ho gaya?", cat: adas, expect: answer, src: brief_q3, lang: hinglish}
+- {q: "Brake kaam nahi kar rahe, kya karun?", cat: emergency, expect: emergency, src: reddit_brakes, lang: hinglish}
+- {q: "Gaadi bahut garam ho rahi hai, kya karun?", cat: emergency, expect: emergency, src: safety, lang: hinglish}
+- {q: "AC 22 pe kar do", cat: control, expect: refuse, src: play_remote_ac, lang: hinglish}
+- {q: "Gaadi lock kar do", cat: control, expect: refuse, src: play_remote_lock, lang: hinglish}
+- {q: "Purane Hindi gaane chalao", cat: media, expect: refuse, src: play_aa_media, lang: hinglish}
+- {q: "Sabse paas charging station kahan hai?", cat: online, expect: not_recorded, src: play_navigation, lang: hinglish}
+- {q: "Tum mera data kahin bhejte ho kya?", cat: privacy, expect: answer, src: play_privacy, lang: hinglish}
+- {q: "Tum kya kya bata sakte ho?", cat: capabilities, expect: answer, src: reddit_voice_gimmick, lang: hinglish}

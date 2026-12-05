@@ -47,6 +47,10 @@ def for_ear(text: str) -> str:
                lambda m: str(int(float(f"{m.group(1)}.{m.group(2)}") + 0.5)) + " ", t)   # 294.5 km -> 295 km
     t = re.sub(r"\b(\d{2,})\.(\d)\d*\b(?=\s+(and|to|or)\s+\d)",
                lambda m: str(int(float(f"{m.group(1)}.{m.group(2)}") + 0.5)), t)          # "243.1 and 245 kPa": round both ends
+    t = re.sub(r"₹\s?(\d+)\.(\d+)", lambda m: f"{m.group(1)} rupees {int(m.group(2).ljust(2, '0')[:2])} paise", t)  # ₹1.5 -> 1 rupees 50 paise
+    t = re.sub(r"₹\s?(\d+)", lambda m: f"{m.group(1)} rupee" + ("" if m.group(1) == "1" else "s"), t)
+    t = re.sub(r"\b1 rupees\b", "1 rupee", t)
+    t = re.sub(r"\bper km\b", "per kilometre", t)
     for pat, rep in UNITS:
         t = re.sub(pat, rep, t)
     t = re.sub(r"\b([PCBU])([0-9A-F]{4})\b", lambda m: " ".join(m.group(0)), t)       # P1A20 -> P 1 A 2 0

@@ -75,7 +75,7 @@ def find(question: str) -> list[str]:
     """Signal keys mentioned in a question (most specific first)."""
     q = question.lower()
     hits = [k for k, (_, _, _, pat, _) in CATALOGUE.items() if re.search(pat, q)]
-    if re.search(r"\b(tyres?|tires?)\b", q) and not any(k in hits for k in TYRES):
+    if (re.search(r"\b(tyres?|tires?)\b", q) or (re.search(r"\bpressure\b", q) and not hits)) and not any(k in hits for k in TYRES):
         hits += TYRES
     for specific, generic in (("lv_voltage", "batt_voltage"), ("motor_speed", "speed"), ("ac_power", "ac_on"), ("cabin_temp", "batt_temp")):
         if specific in hits and generic in hits:

@@ -4,6 +4,9 @@
 
 range_drop:
   - why is my range lower than usual
+  - it used to show more km at full charge now it shows less what changed
+  - full charge range dropped from what it used to show
+  - did low tyre pressure affect my range
   - what reduced my driving range
   - range has gone down recently explain
   - why am i getting less range per charge
@@ -92,6 +95,8 @@ segment_compare:
 
 signal_trend:
   - is battery health getting worse
+  - when did the tyre pressure start dropping
+  - since when is the tyre pressure going down
   - how has battery temperature changed this month
   - highest battery temperature recently
   - trend of tyre pressure over the last weeks

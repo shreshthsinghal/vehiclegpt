@@ -537,6 +537,17 @@ def safety_log(ctx, q: str, plan: dict) -> Answer:
         return a
     a.what = (f"Safety log {phrase(w)}: {len(rows)} events, {n['high']} high, {n['medium']} medium and {n['low']} low "
               f"importance. " + ("Still open: " + ", ".join(e["code"] for e in act) + "." if act else "Nothing is open now."))
+    ql = q.lower()
+    hb = sum(1 for r in rows if r[2].startswith("very hard braking"))
+    esc_n = sum(1 for r in rows if r[2].startswith("stability control"))
+    f("n_hb", hb); f("n_esc", esc_n)
+    if re.search(r"score", ql):
+        a.what = (f"This car doesn't calculate a driving score, but it records what such scores count. {phrase(w)[0].upper() + phrase(w)[1:]}: "
+                  f"{hb} very hard braking moments (over 4 m/s²), {esc_n} stability-control interventions and "
+                  f"{n['high']} high-importance events.")
+    elif re.search(r"brak", ql):
+        a.what = (f"You braked very hard (over 4 m/s²) {hb} time{'s' if hb != 1 else ''} {phrase(w)}"
+                  + (f", and stability control stepped in {esc_n} time{'s' if esc_n != 1 else ''}." if esc_n else "."))
     for ts, sev, txt, e in rows[:14]:
         f(f"sl{int(ts)}", fmt_time(ts))
         a.details.append(f"{fmt_time(ts)} [{sev}] {txt}")
@@ -555,17 +566,19 @@ def guide():
 
 
 EMERG = [
-    ("brake_failure", r"brakes? (fail\w*|(are |is )?not working|aren'?t working|don'?t work|gone|went out|stopped working|feels? spongy|not responding)|no brakes|brake failure|can'?t stop the car"),
+    ("brake_failure", r"brakes? (fail\w*|(are |is )?not working|aren'?t working|don'?t work|gone|went out|stopped working|feels? spongy|not responding)|no brakes|brake failure|can'?t stop the car|"
+                      r"brake pedal (feels? |is |goes )?(soft|spongy|weak|sinks|sinking|to the floor)|brakes? (feel|feels|are|is) (soft|weak|spongy)"),
     ("stuck_accelerator", r"accelerat\w* (is )?(stuck|jammed)|pedal (is )?stuck|(won'?t|can'?t|doesn'?t) stop accelerating|unintended acceleration|speeding up (by|on) its own|keeps accelerating"),
     ("fire", r"\bon fire\b|\bfire\b|smoke|burning smell|smell\w* (of )?burning|flames?"),
-    ("overheat", r"batter\w* (is )?(overheating|too hot|getting hot)|overheat\w* (warning|now|while driving)|temperature warning|battery (temp|heat) (warning|light)"),
+    ("overheat", r"batter\w* (is )?(overheating|too hot|getting hot)|overheat\w* (warning|now|while driving)|temperature warning|battery (temp|heat) (warning|light)|"
+                 r"\b(car|vehicle|motor|it)\b[^.?!]*\b(overheat\w*|(very|too) hot)\b"),
     ("blowout", r"(tyre|tire)s? (\w+ )?(burst|blew|blown|blow ?out|exploded|popped)|blow ?out|burst (tyre|tire)|flat (tyre|tire) while driving"),
     ("flood", r"flood|water.?logged|deep water|stalled in water|submerged"),
     ("crash", r"\baccident\b|\bcrash(ed)?\b(?! ahead)|collision|collided|rear.?ended|hit (a|an|another|something|someone)"),
     ("drowsy", r"sleepy|drowsy|falling asleep|can'?t keep my eyes|dozing|so tired|exhausted"),
     ("power_loss", r"(lost|losing|no|loss of) power|car (is )?slowing down (by|on) itself|limp mode|turtle mode"),
 ]
-HELP = r"\bjust\b|i have a|i'?ve got a|we have a|feeling|i feel|\bis stuck\b|(are|is) not working|is on fire|!|what (should|do|can|must) (i|we)|what to do|how (to|do i|should i|can i) (handle|deal|stop|react)|help|emergency|sos|\bnow\b|right now|suddenly|i('m| am)|my (brakes?|car|tyre|tire|accelerator|battery)|while (i'?m )?driving|is on fire|are on fire|if (my|the)"
+HELP = r"can i (drive|go|cross|get) (through|across|over)|is it safe to (drive|cross|go)|\bjust\b|i have a|i'?ve got a|we have a|feeling|i feel|\bis stuck\b|(are|is) not working|is on fire|!|what (should|do|can|must) (i|we)|what to do|how (to|do i|should i|can i) (handle|deal|stop|react)|help|emergency|sos|\bnow\b|right now|suddenly|i('m| am)|my (brakes?|car|tyre|tire|accelerator|battery)|while (i'?m )?driving|is on fire|are on fire|if (my|the)"
 HISTORY = r"\b(why did|when did|was there|were there|did (the|my) .* (ever|last)|how many|history|last (week|month)|yesterday|on \d{1,2} (oct|nov))\b"
 
 
@@ -628,11 +641,32 @@ def emergency(ctx, q: str, plan: dict) -> Answer:
     return a
 
 
-CAPS = r"what (do|can) you (record|know|answer|do|track|tell)|what (data|signals) (do you|does the car|are)|what can i ask|help me with|what are you"
+DATA_POLICY = (r"(do|will|does|can) (you|it|vehiclegpt|this)\b[^.?!]*\b(send|share|upload|sell|store|keep|save|record)\b[^.?!]*\b(data|anything|my|conversations?|voice|questions?)|"
+               r"(is|are) my (data|voice|questions?|conversations?) (safe|private|sent|shared|stored|uploaded)|"
+               r"(work|works|working) (without|with no|offline)\b[^.?!]*(internet|network|signal|net|data)?|(need|needs|require\w*) (the )?(internet|network|signal)|(do|can|will) you (work|run) offline|where does my data go|"
+               r"\bdata\b[^.?!]*\b(send|sent|share|shared|upload\w*)\b[^.?!]*\banywhere|(send|share|upload)\w*\b[^.?!]*\bdata\b[^.?!]*\banywhere")
+BRIEF = r"(keep|make) (your )?(answers?|replies|it) (short|brief|shorter)|shorter answers|answer (briefly|in short)|talk less|less talking"
+CAPS = DATA_POLICY + "|" + BRIEF + r"|what (do|can) you (record|know|answer|do|track|tell)|what all can you|what (data|signals) (do you|does the car|are)|what can i ask|help me with|what are you"
 
 
 def capabilities(ctx, q: str, plan: dict) -> Answer:
     a = Answer(q, "capabilities")
+    if re.search(DATA_POLICY, q.lower()):
+        a.fact("n_bytes", 0, "B", "egress counter: bytes sent off the car")
+        a.what = ("No. Everything stays in this car: I run fully offline, and 0 bytes of your data leave the vehicle. "
+                  "There is no cloud account and no internet needed.")
+        a.why = ["Your questions, voice and the car's history are processed and stored only on this computer, encrypted.",
+                 "Speech is turned into text on the car itself; nothing is uploaded.",
+                 "Sharing a weekly fleet summary is OFF unless the owner switches it on, and even then it has no location or identity."]
+        a.next = "Ask me anything about your car, even in a tunnel or with no signal."
+        a.plan["data_policy"] = True
+        return a
+    if re.search(BRIEF, q.lower()):
+        a.what = ("Yes. While you drive I keep to one short spoken line, and the details wait on the screen under \"How I know\".")
+        a.why = ["Glance mode turns on by itself while the car is moving: big numbers, fewer words.",
+                 "Say \"tell me more\" any time you want the full answer."]
+        a.plan["brief"] = True
+        return a
     a.fact("n_sig", len(CATALOGUE))
     for n in (8, 12, 150, 80, 110):
         a.fact("example", n, "", "example values in the help text")

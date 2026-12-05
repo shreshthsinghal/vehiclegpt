@@ -766,6 +766,34 @@ def charging_history(ctx: Ctx, q: str, plan: dict) -> Answer:
         a.details.append(f"DC {fmt_date(c['start_ts'])}: {r1(c['energy_added_kwh'])} kWh in {r1(c['duration_min'])} min, "
                          f"outside {r1(c['ambient_avg_c'])} °C, battery peaked at {r1(c['batt_tmax_c'])} °C")
     ql = q.lower()
+    if re.search(COST_Q, ql) and ch:
+        rate, stated = tariff(q)
+        kwh = sum(c["energy_added_kwh"] for c in ch)
+        f("rate", rate, "₹/kWh", "your electricity rate" if stated else "assumed rate (say yours to change it)")
+        f("cost", round(kwh * rate))
+        a.what = (f"Charging in {w.label} cost about ₹{round(kwh * rate)}: {r1(kwh)} kWh over {len(ch)} sessions "
+                  f"at ₹{fmt_num(rate)} per unit.")
+        a.why.append("This counts the energy that reached the battery; the meter reading is a little higher because of charging losses.")
+        if dc:
+            a.why.append(f"{len(dc)} of the sessions were DC fast charges, which usually cost more per unit than home charging.")
+        if not stated:
+            a.why.append(f"I assumed ₹{fmt_num(rate)} per unit. Tell me your rate for your exact cost.")
+        return a
+    if re.search(r"charg\w* (stop|stopped|cut|ended|interrupted|paused)|stop(ped)? charging|interrupted", ql) and ch:
+        c = ch[-1]
+        f("c_start", r1(c["soc_start"])); f("c_end", r1(c["soc_end"])); f("c_min", r1(c["duration_min"]))
+        f("c_kwh", r1(c["energy_added_kwh"])); f("c_day", fmt_time(c["start_ts"]))
+        warn = ctx.st.events(["WARNING_ON", "DTC_SET"], c["start_ts"], c["start_ts"] + c["duration_min"] * 60)
+        kind = "DC fast" if c["charger"] == "DC_FAST" else "home AC"
+        a.what = (f"Your last charge ({kind}, {fmt_time(c['start_ts'])}) went from {r1(c['soc_start'])}% to {r1(c['soc_end'])}% "
+                  f"in {r1(c['duration_min'])} min and added {r1(c['energy_added_kwh'])} kWh.")
+        a.why = [("No warning or fault was recorded during that session, so it ended normally from the car's side. "
+                  if not warn else f"{len(warn)} warning/fault event(s) were recorded during that session; ask me what happened before the warning. ")
+                 + "The car doesn't record why a session ended (a charge limit you set, the charger, or a timer).",
+                 "Charging also slows down a lot as the battery gets full, to protect it; your owner's manual says what this car does."]
+        if warn:
+            f("n_warn", len(warn))
+        return a
     if re.search(r"\bhome\b", ql) and not re.search(r"fast|dc", ql):
         ch_sel, kind = ac, "home AC"
     elif re.search(r"fast|\bdc\b|rapid", ql):
@@ -842,10 +870,27 @@ def vehicle_status_now(ctx: Ctx, q: str, plan: dict) -> Answer:
     return a
 
 
+COST_Q = (r"running cost|cost (me )?per (km|kilomet\w*)|per (km|kilomet\w*) cost|\b(rupees?|rupaye|rs\.?|inr)\b|₹|\bcost(s|ing)?\b[^.?!]*\b(charg\w*|driv\w*|month|week)|"
+          r"(charg\w*|electricity)\b[^.?!]*\bcost(s|ing)?\b|how much (did|does|will) (it|charging|driving|my car) cost|spend on (charging|electricity)")
+DEFAULT_TARIFF = 8.0
+
+
+def tariff(q: str) -> tuple[float, bool]:
+    """Electricity rate in ₹ per unit (kWh) if the driver said it, else the assumed default."""
+    m = re.search(r"(?:₹|rs\.?|inr)\s*(\d+(?:\.\d+)?)|(\d+(?:\.\d+)?)\s*(?:₹|rs\.?|rupees?|rupaye|inr)", q.lower())
+    if m:
+        return float(m.group(1) or m.group(2)), True
+    return DEFAULT_TARIFF, False
+
+
+def fmt_num(x: float) -> str:
+    return str(int(x)) if float(x).is_integer() else str(x)
+
+
 def trip_stats(ctx: Ctx, q: str, plan: dict) -> Answer:
     a = Answer(q, "trip_stats")
     ql = q.lower()
-    w = ctx.window(q, plan) or ctx.all_history()
+    w = ctx.window(q, plan) or (ctx.window("last 7 days", plan) if re.search(r"weekly|every week", ql) else None) or ctx.all_history()
     trips = ctx.st.table("trips", w.start, w.end)
     f = a.fact
     a.evidence.append(f"trips table: {len(trips)} trips in {w.label}")
@@ -853,6 +898,12 @@ def trip_stats(ctx: Ctx, q: str, plan: dict) -> Answer:
         a.what = f"No trips in {w.label}."
         return a
     metric = plan.get("metric")
+    if metric is None and re.search(COST_Q, ql):
+        metric = "cost"
+    if metric is None and re.search(r"stuck in traffic|in traffic|traffic (time|jams?)|time (spent )?(in|stuck)", ql):
+        metric = "traffic_time"
+    if metric is None and re.search(r"km ?(per|/) ?kwh|mileage|\bkmpl\b", ql):
+        metric = "efficiency"
     if metric is None:
         metric = ("trip_heat" if re.search(r"road ?trip|long (drive|trip)|that (trip|drive)", ql) and re.search(r"hot|heat|temp", ql) else
                   "per_month" if re.search(r"per month|monthly|each month|by month|every month", ql) else
@@ -872,6 +923,32 @@ def trip_stats(ctx: Ctx, q: str, plan: dict) -> Answer:
         f(f"s{t['id']}", fmt_time(t["start_ts"])); f(f"d{t['id']}", r1(t["distance_km"]))
         f(f"e{t['id']}", r1(t["kwh_per_100km"])); f(f"v{t['id']}", r1(t["avg_speed_kmh"]))
     km_all = sum(t["distance_km"] for t in trips)
+    if metric == "cost":
+        rate, stated = tariff(q)
+        kwh100 = sum(t["energy_kwh"] for t in trips) / km_all * 100
+        per_km = kwh100 / 100 * rate
+        f("rate", rate, "₹/kWh", "your electricity rate" if stated else "assumed rate (say yours to change it)")
+        f("kwh100", r1(kwh100)); f("per_km", round(per_km, 2)); f("km", r1(km_all)); f("basis_km", 100, "km", "unit")
+        f("cost_all", round(per_km * km_all)); f("per100", round(per_km * 100))
+        a.what = (f"Your running cost is about ₹{round(per_km, 2)} per km (₹{round(per_km * 100)} per 100 km) at "
+                  f"₹{fmt_num(rate)} per unit, from {r1(kwh100)} kWh/100 km over {r1(km_all)} km in {w.label}.")
+        a.why.append(f"That is about ₹{round(per_km * km_all)} of electricity for those {r1(km_all)} km. It counts the energy the car "
+                     "used while driving; losses while charging are not included.")
+        if not stated:
+            f("example_rate", 7, "₹/kWh", "example in the help text")
+            a.why.append(f"I assumed ₹{fmt_num(rate)} per unit. Tell me your rate (for example \"at 7 rupees a unit\") for your exact cost.")
+        a.evidence.append("trips table: energy used and distance per trip")
+        return a
+    if metric == "traffic_time":
+        stop_h = sum((t["end_ts"] - t["start_ts"]) / 3600 * (t["stop_go_pct"] or 0) / 100 for t in trips)
+        drive_h = sum((t["end_ts"] - t["start_ts"]) / 3600 for t in trips)
+        f("stop_h", r1(stop_h)); f("stop_min", round(stop_h * 60)); f("drive_h", r1(drive_h)); f("n", len(trips))
+        f("share", r1(stop_h / drive_h * 100))
+        a.what = (f"In {w.label} you spent about {round(stop_h * 60)} minutes stopped or crawling in traffic: "
+                  f"{r1(stop_h / drive_h * 100)}% of your {r1(drive_h)} hours of driving over {len(trips)} trips.")
+        a.why.append("Stop-go driving costs energy (more braking and AC time per km); regenerative braking wins part of it back.")
+        a.evidence.append("trips table: share of each trip spent stopped")
+        return a
     if metric in ("longest", "shortest"):
         t = (max if metric == "longest" else min)(trips, key=lambda t: t["distance_km"])
         reg(t)
@@ -950,7 +1027,10 @@ def trip_stats(ctx: Ctx, q: str, plan: dict) -> Answer:
         a.what = (f"Overall efficiency in {w.label}: {r1(kwh100)} kWh/100 km, about {r1(per)}% of the battery per 100 km. "
                   f"Best trip {r1(best['kwh_per_100km'])} ({fmt_date(best['start_ts'])}), worst "
                   f"{r1(worst['kwh_per_100km'])} kWh/100 km ({fmt_date(worst['start_ts'])}).")
-        a.why.append(f"Air-conditioning took {r1(ac)}% of all driving energy.")
+        f("kmkwh", r1(100 / kwh100))
+        if re.search(r"km ?(per|/) ?kwh|mileage|kmpl", ql):
+            a.what = f"You average {r1(100 / kwh100)} km per kWh in {w.label} ({r1(kwh100)} kWh/100 km). " + a.what.split(". ", 1)[1]
+        a.why.append(f"That is {r1(100 / kwh100)} km per kWh. Air-conditioning took {r1(ac)}% of all driving energy.")
     elif metric == "worst_eff":
         good = _good_trips(trips)
         t = max(good, key=lambda t: t["kwh_per_100km"])
@@ -996,6 +1076,14 @@ def trip_stats(ctx: Ctx, q: str, plan: dict) -> Answer:
         e = sum(t["energy_kwh"] for t in trips)
         f("km", r1(km)); f("kwh", r1(e)); f("n", len(trips))
         a.what = f"In {w.label} you drove {r1(km)} km in {len(trips)} trips and used {r1(e)} kWh."
+        if re.search(r"summar|overview|report|recap", ql):
+            kwh100 = e / km * 100
+            hw = sum(t["highway_km"] for t in trips)
+            f("kwh100", r1(kwh100)); f("hw_share", r1(hw / km * 100)); f("vmax", r1(max(t["max_speed_kmh"] for t in trips)))
+            f("basis_km", 100, "km", "unit")
+            a.why.append(f"Efficiency {r1(kwh100)} kWh/100 km; {r1(hw / km * 100)}% of the distance on highways; "
+                         f"top speed {r1(max(t['max_speed_kmh'] for t in trips))} km/h.")
+            a.next = "Ask \"show my safety log\" for warnings and hard braking in the same period."
     return a
 
 

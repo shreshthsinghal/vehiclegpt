@@ -155,6 +155,10 @@ def warm(ans, ui: dict) -> tuple[str, str]:
         unit = (ans.chart or {}).get("unit", "")
         lbl = ans.what.split(" in ")[0].split(" yesterday")[0].split(" on ")[0]
         return f"{lbl} averaged {n(f['mean'])} {unit}, ranging from {n(f['min'])} to {n(f['max'])}.".replace(" ,", ","), "warm"
+    if i == "safety_log" and re.search(r"brak|score", ans.question.lower()):
+        return ans.what, "warm"
+    if i == "capabilities" and (ans.plan.get("data_policy") or ans.plan.get("brief")):
+        return ans.what, "warm"
     if i == "safety_log":
         return (f"I've got {n(f.get('n_all', 0))} safety events on record, {n(f.get('n_high', 0))} of them important. "
                 + ("The coolant pump fault is still open, so it's worth getting that checked." if "P1A20" in ans.what else "Nothing is open right now.")), "warm"
@@ -246,6 +250,11 @@ def build(ans) -> dict:
         for t in (plan.get("tips") or [])[:4]:
             cards.append({"icon": "bulb", "name": t["title"], "value": t["value"], "tone": "ok"})
         say = first + " " + ans.why[0]
+    elif i == "safety_log" and re.search(r"brak|score", ans.question.lower()):
+        hero = {"value": _num(f["n_hb"]), "unit": "", "label": f"very hard braking moments · {f['w']}"}
+        cards += [{"icon": "warn", "name": "Stability control stepped in", "value": _num(f["n_esc"])},
+                  {"icon": "dot", "name": "High-importance events", "value": _num(f["n_high"])}]
+        say = first
     elif i == "safety_log":
         hero = {"value": _num(f["n_high"]), "unit": "", "label": f"high-importance safety events · {_num(f['n_all'])} in total"}
         for row in (plan.get("log") or [])[:4]:
@@ -313,6 +322,17 @@ def build(ans) -> dict:
                               "sub": f.get("td" + i_, ""), "tone": "warn" if act else "", "small": True, "_a": act})
         cards = sorted(cards, key=lambda c: not c.pop("_a"))[:4]
         say = first
+    elif i == "trip_stats" and "per_km" in f:
+        hero = {"value": f"₹{_num(f['per_km'])}", "unit": "per km", "label": f"running cost at ₹{_num(f['rate'])} per unit"}
+        cards += [{"icon": "battery", "name": "Energy", "value": f"{_num(f['kwh100'])} kWh/100 km"},
+                  {"icon": "dot", "name": "Per 100 km", "value": f"₹{_num(f['per100'])}"},
+                  {"icon": "road", "name": f"{_num(f['km'])} km driven", "value": f"₹{_num(f['cost_all'])}"}]
+        say = first
+    elif i == "trip_stats" and "stop_min" in f:
+        hero = {"value": _num(f["stop_min"]), "unit": "min", "label": "stopped or crawling in traffic"}
+        cards += [{"icon": "city", "name": "Share of driving time", "value": f"{_num(f['share'])}%"},
+                  {"icon": "road", "name": "Trips", "value": _num(f["n"]), "sub": f"{_num(f['drive_h'])} h driving"}]
+        say = first
     elif i == "trip_stats" and "avg" in f and "vmax" in f:
         hero = {"value": _num(f["avg"]), "unit": "km/h", "label": "average driving speed"}
         cards.append({"icon": "up", "name": "Top speed", "value": f"{_num(f['vmax'])} km/h"})
@@ -343,6 +363,16 @@ def build(ans) -> dict:
         cards += [{"icon": "thermo", "name": "Your usual trip peak", "value": f"{_num(f['usual'])} °C", "tone": "ok"},
                   {"icon": "dot", "name": "Outside", "value": f"{_num(f['amb'])} °C"}]
         say = first
+    elif i == "charging_history" and "cost" in f:
+        hero = {"value": f"₹{_num(f['cost'])}", "unit": "", "label": f"charging cost at ₹{_num(f['rate'])} per unit"}
+        cards += [{"icon": "battery", "name": "Energy charged", "value": f"{_num(f['kwh'])} kWh"},
+                  {"icon": "dot", "name": "Sessions", "value": _num(f["n"]), "sub": f"{_num(f['ndc'])} DC fast"}]
+        say = first
+    elif i == "charging_history" and "c_end" in f:
+        hero = {"value": f"{_num(f['c_end'])}%", "unit": "", "label": f"where your last charge ended · {f['c_day']}"}
+        cards += [{"icon": "battery", "name": "Started at", "value": f"{_num(f['c_start'])}%"},
+                  {"icon": "dot", "name": "Duration", "value": f"{_num(f['c_min'])} min", "sub": f"{_num(f['c_kwh'])} kWh added"}]
+        say = first + " " + ans.why[0]
     elif i == "charging_history" and "avg_min" in f:
         hero = {"value": _num(f["avg_h"]), "unit": "h", "label": "average charging session"}
         cards += [{"icon": "battery", "name": "Energy per session", "value": f"{_num(f['avg_kwh'])} kWh"},
