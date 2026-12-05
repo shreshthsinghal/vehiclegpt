@@ -185,33 +185,31 @@ notes(s, "Executive summary. Keep the four rows honest. TO UPDATE after fine-tun
 s = new_slide()
 header(s, 3, "Problem and success measure",
        "The data that explains a fault already exists in the car; the gap is turning a question into proven evidence in seconds")
-# before / after
-box(s, 0.55, 2.25, 3.85, 2.35, fill=GREY_T)
-text(s, 0.75, 2.38, 3.5, 0.3, "TODAY", size=11, color=GREY, bold=True)
-text(s, 0.75, 2.7, 3.5, 1.9, [[("A warning light and a code: ", {"bold": True}), ("“P1A20”.", {})],
-     "The driver can't tell if it is safe to continue.",
-     "The cause sits in CAN frames, logs and fault records that only a service tool can read, days later."],
-     size=12.5, spacing=6)
-arrow(s, 4.5, 3.42, 5.05, 3.42, color=TEAL, width=2.5)
-box(s, 5.15, 2.25, 4.15, 2.35, fill=TEAL_T)
-text(s, 5.35, 2.38, 3.8, 0.3, "WITH VEHICLEGPT (MEASURED ON THE TWIN)", size=11, color=TEAL, bold=True)
-text(s, 5.35, 2.7, 3.8, 1.9, [[("“What happened before the overheat warning?”", {"bold": True})],
-     "Coolant pump fault P1A20 at 15:51 → battery 52.5 °C → power reduced 15:59:51 → warning 16:03. "
-     "Heat alone ruled out. Matches the answer key exactly.", [("Spoken and on screen, with the proof one tap away.", {"color": TEAL})]],
-     size=12.5, spacing=6)
+# before / after (Gemini scenes, illustrative)
+box(s, 0.55, 2.25, 4.15, 3.0, fill=GREY_T)
+pic(s, "before.png", 0.55, 2.25, w=4.15, border=False)
+text(s, 0.72, 3.98, 3.85, 0.3, "TODAY", size=11, color=GREY, bold=True)
+text(s, 0.72, 4.28, 3.85, 1.0, [[("A warning light and a code (“P1A20”). ", {"bold": True}),
+     ("The driver can't tell if it is safe; the cause sits in data only a service tool reads, days later.", {})]], size=11.5)
+arrow(s, 4.77, 3.75, 5.08, 3.75, color=TEAL, width=2.5)
+box(s, 5.15, 2.25, 4.15, 3.0, fill=TEAL_T)
+pic(s, "after.png", 5.15, 2.25, w=4.15, border=False)
+text(s, 5.32, 3.98, 3.85, 0.3, "WITH VEHICLEGPT (MEASURED ON THE TWIN)", size=11, color=TEAL, bold=True)
+text(s, 5.32, 4.28, 3.85, 1.0, [[("“What happened before the overheat warning?” ", {"bold": True}),
+     ("Pump fault P1A20 15:51 → battery 52.5 °C → power cut 15:59:51 → warning 16:03. Heat ruled out; matches the answer key.", {})]],
+     size=11.5)
 # users
-text(s, 0.55, 4.82, 8.8, 0.3, "WHO ASKS (ILLUSTRATIVE ROLES FROM THE BRIEF)", size=11, color=GREY, bold=True)
-users = [("Driver", "“Is it safe? Why is range down?” Voice, 2-second glance."),
-         ("Service engineer", "Timeline before a fault; black-box files; MDF4 export."),
-         ("Fleet manager", "Weekly digest; opt-in sharing, no location."),
-         ("Validation engineer", "Replay scenarios; golden-question exam.")]
+text(s, 0.55, 5.4, 8.8, 0.3, "WHO ASKS (ILLUSTRATIVE ROLES FROM THE BRIEF)", size=11, color=GREY, bold=True)
+users = [("Driver", "“Is it safe? Why is range down?”"), ("Service engineer", "Timeline before a fault; black box"),
+         ("Fleet manager", "Weekly digest, opt-in, no location"), ("Validation engineer", "Replay scenarios; question exam")]
 for i, (u, d) in enumerate(users):
     x = 0.55 + i * 2.22
-    box(s, x, 5.15, 2.1, 1.45, fill=WHITE, line=LINE)
-    text(s, x + 0.15, 5.27, 1.85, 0.3, u, size=12.5, color=TEAL, bold=True)
-    text(s, x + 0.15, 5.6, 1.85, 1.2, d, size=11, color=NAVY)
+    box(s, x, 5.72, 2.1, 1.22, fill=WHITE, line=LINE)
+    pic(s, f"persona{i}.png", x + 0.08, 5.8, w=0.72, border=False)
+    text(s, x + 0.86, 5.82, 1.2, 0.5, u, size=11.5, color=TEAL, bold=True)
+    text(s, x + 0.86, 6.28, 1.2, 0.65, d, size=10, color=NAVY)
 # north star
-box(s, 9.55, 2.25, 3.25, 4.35, fill=NAVY)
+box(s, 9.55, 2.25, 3.25, 4.69, fill=NAVY)
 text(s, 9.75, 2.4, 2.9, 0.3, "NORTH STAR (PROPOSED)", size=11, color=RGBColor(0x7F, 0xD6, 0xD2), bold=True)
 text(s, 9.75, 2.72, 2.9, 0.75, "Trusted-answer-in-time rate", size=17, color=WHITE, bold=True)
 text(s, 9.75, 3.25, 2.9, 1.1, "Questions answered correctly, with every number verified, within 2 s",
@@ -221,7 +219,7 @@ ln.line.color.rgb = WHITE; ln.line.width = Pt(1.25)
 text(s, 9.75, 4.1, 2.9, 0.75, "All in-scope questions in a held-out test set", size=11.5, color=WHITE)
 text(s, 9.75, 4.95, 2.9, 1.6, "Per release, on target-class hardware (2 cores, 2 GB). Guardrails: 0 messages "
      "written to the car, 0 bytes leaving it, unsafe requests refused.", size=11, color=RGBColor(0xC9, 0xD3, 0xDD))
-footer(s, 3, "Before/after: brief question Q4, answer key from counterfactual re-simulation of the digital twin [T]. North Star is proposed [P]; combined value to be computed on the final held-out set.")
+footer(s, 3, "Scenes are illustrations. Before/after: brief question Q4, answer key from counterfactual re-simulation of the digital twin [T]. North Star is proposed [P]; combined value to be computed on the final held-out set.")
 notes(s, "Problem + success definition. Roles are the brief's four personas, illustrative not surveyed. TO UPDATE: North Star measured value once the final held-out run is done.")
 
 # =================================================================== 4 ARCHITECTURE
@@ -280,7 +278,8 @@ srcs = [("CAN / CAN-FD (DBC)", "3.5 M frames"), ("SOME/IP", "309 k messages"), (
 y = 2.3
 for t, v in srcs:
     box(s, 0.55, y, 3.05, 0.5, fill=GREY_T)
-    text(s, 0.68, y + 0.11, 1.95, 0.3, t, size=11, color=NAVY, bold=True)
+    pic(s, f"src{srcs.index((t, v))}.png", 0.6, y + 0.04, w=0.42, border=False)
+    text(s, 1.1, y + 0.11, 1.6, 0.3, t, size=10.5, color=NAVY, bold=True)
     text(s, 2.55, y + 0.11, 0.95, 0.3, v, size=10, color=GREY, align=PP_ALIGN.RIGHT)
     y += 0.58
 arrow(s, 3.6, 3.95, 3.95, 3.95, color=TEAL, width=2)
@@ -304,7 +303,8 @@ kpi(s, 9.85, 3.45, 2.95, "1–2 ms", "per history query", "series, rollup, keywo
 kpi(s, 9.85, 4.6, 2.95, "4 days", "early tyre warning", "anomaly flagged 26 Oct; car's own TPMS on 30 Oct", tagt="[T]", color=GREEN)
 # twin
 box(s, 0.55, 6.05, 12.25, 0.88, fill=AMBER_T)
-text(s, 0.75, 6.14, 11.9, 0.85, [[("How scenarios are recreated. ", {"bold": True, "color": AMBER}),
+pic(s, "twin.png", 0.65, 6.12, w=1.55, border=False)
+text(s, 2.45, 6.14, 10.2, 0.85, [[("How scenarios are recreated. ", {"bold": True, "color": AMBER}),
      ("A digital twin generates 56 days of an EV's data in the real wire formats, with 9 injected faults (tyre leak, "
       "coolant pump, rain on the lane camera…). The answer key comes from re-running each day without the fault. "
       "No CARLA: no GPU available. Real logs (e.g. opendbc, VED) enter through the same adapters.", {})]],
@@ -372,9 +372,11 @@ s = new_slide()
 header(s, 7, "User interaction design",
        "One spoken question, start to finish: listen, answer, prove, and guide calmly in an emergency")
 pic(s, "range_panel.png", 0.55, 2.3, w=6.55)
-text(s, 0.55, 6.25, 6.55, 0.75, [[("2 · Answer. ", {"bold": True, "color": TEAL}),
+vt = pic(s, "video_thumb.png", 0.55, 6.33, h=0.68)
+vt.click_action.hyperlink.address = "https://github.com/shreshthsinghal/vehiclegpt"   # TO UPDATE: demo video URL
+text(s, 1.85, 6.33, 5.25, 0.72, [[("2 · Answer. ", {"bold": True, "color": TEAL}),
      ("One big number, the causes as cards, one tip, three follow-ups. Spoken in a warm voice; the screen is for a "
-      "2-second glance.", {})]], size=11, color=NAVY)
+      "2-second glance. Demo video: thumbnail at left.", {})]], size=11, color=NAVY)
 small = [("listen.png", "1 · Listen", "Tap the orb or say it. A voice detector ends the recording; no keyboard needed."),
          ("howiknow.png", "3 · Prove", "“How I know”: the data, periods and checks behind every number."),
          ("emergency.png", "4 · Emergency", "Fixed steps from cited safety sources; never generated; 112 one tap away.")]
@@ -476,9 +478,10 @@ for t, hw, d, c in prof:
     text(s, 8.2, y + 0.06, 4.55, 0.5, [[(hw, {"bold": True})], [(d, {"color": GREY, "size": 10})]], size=10.5, color=NAVY)
     y += 0.62
 box(s, 7.3, 5.9, 5.5, 1.0, fill=GREY_T)
-text(s, 7.42, 5.97, 5.3, 0.9, [[("Privacy and security: ", {"bold": True, "color": TEAL}),
-     ("AES-256-GCM at rest · location kept to ~1 km · audio never stored · role PINs for service views · fleet "
-      "sharing off by default · aligned to DPDP Act, UNECE R155/R156, COVESA VSS, MDF4 export.", {})]], size=10.5, color=NAVY)
+pic(s, "nocloud.png", 7.36, 5.94, h=0.92, border=False)
+text(s, 8.35, 5.97, 4.4, 0.9, [[("Privacy and security: ", {"bold": True, "color": TEAL}),
+     ("AES-256-GCM at rest · location kept to ~1 km · audio never stored · role PINs · fleet "
+      "sharing off by default · DPDP Act, UNECE R155/R156, VSS, MDF4.", {})]], size=10.5, color=NAVY)
 text(s, 0.55, 6.45, 6.4, 0.55, "The answer is on screen at the end of the teal bar; the voice starts after. *290 MB plus ~456 MB of model file "
      "cached by the OS; with voice in/out ~1.7 GB estimated. A real A55 is slower: unusual questions ~3 s estimated.", size=9.5, color=GREY)
 footer(s, 9, "Container run --cpus=2 --memory=2g --network none on GitHub ARM64 (Neoverse-N2), CI 45120709906; voice timings CI 46143968718 and Session 2h [CI]. Estimates marked in text.")
@@ -495,10 +498,11 @@ stg = [("0 · Prototype", "DONE", "Twin data, 2-core container proof, head-unit 
 x = 0.55
 for i, (t, st, d, g, c, f) in enumerate(stg):
     box(s, x, 2.3, 2.95, 2.0, fill=f)
-    text(s, x + 0.15, 2.4, 2.0, 0.3, t, size=12.5, color=c, bold=True)
-    if st: tag(s, x + 2.95 - 0.75, 2.42, st, color=c, fill=WHITE, w=0.62)
-    text(s, x + 0.15, 2.75, 2.65, 0.8, d, size=10.5, color=NAVY)
-    text(s, x + 0.15, 3.55, 2.65, 0.7, g, size=10, color=c, bold=True)
+    text(s, x + 0.15, 2.4, 1.7, 0.3, t, size=12.5, color=c, bold=True)
+    pic(s, f"stage{i}.png", x + 1.85, 2.38, h=0.62, border=False)
+    if st: tag(s, x + 0.15, 2.72, st, color=c, fill=WHITE, w=0.62)
+    text(s, x + 0.15, 3.05, 2.65, 0.6, d, size=10.5, color=NAVY)
+    text(s, x + 0.15, 3.68, 2.65, 0.6, g, size=10, color=c, bold=True)
     if i < 3: arrow(s, x + 2.95, 3.3, x + 3.1, 3.3, color=TEAL, width=2)
     x += 3.1
 text(s, 0.55, 4.5, 12, 0.3, "RISKS → GUARDRAIL ALREADY BUILT → EARLY-WARNING SIGNAL", size=10.5, color=GREY, bold=True)
