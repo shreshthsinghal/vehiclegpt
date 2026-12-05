@@ -1,4 +1,4 @@
-"""VehicleGPT Round 2 deck, draft v0.1, built on the official Telipoort S4 template (python-pptx, native shapes)."""
+"""VehicleGPT Round 2 deck, draft v0.2, built on the official Telipoort S4 template (python-pptx, native shapes)."""
 import copy
 from pptx import Presentation
 from pptx.util import Inches, Pt, Emu
@@ -11,7 +11,7 @@ from pptx.enum.chart import XL_CHART_TYPE, XL_LEGEND_POSITION, XL_LABEL_POSITION
 import os
 HERE = os.path.dirname(os.path.abspath(__file__))
 TEMPLATE = os.environ.get("TELIPORT_TEMPLATE", os.path.join(HERE, "Teliport S4_Submission Template.pptx"))  # official template, not committed
-OUT = os.path.join(HERE, "VehicleGPT_TeamNexus_Round2_draft_v0.1.pptx")
+OUT = os.path.join(HERE, "VehicleGPT_TeamNexus_Round2_draft_v0.2.pptx")
 IMG = os.path.join(HERE, "img") + "/"
 
 NAVY = RGBColor(0x0E, 0x1B, 0x2C)
@@ -98,6 +98,10 @@ def arrow(s, x1, y1, x2, y2, color=GREY, width=1.5):
 
 
 def pic(s, f, x, y, w=None, h=None, border=True):
+    if not os.path.exists(IMG + f):               # Gemini image not delivered yet: labelled placeholder
+        b = box(s, x, y, w or h, h or w, fill=GREY_T, line=LINE, shape=MSO_SHAPE.OVAL if f.startswith(("journey", "persona_")) else MSO_SHAPE.ROUNDED_RECTANGLE)
+        text(s, x, y + (h or w) / 2 - 0.12, w or h, 0.25, "Gemini: " + f.split(".")[0], size=7.5, color=GREY, align=PP_ALIGN.CENTER)
+        return b
     p = s.shapes.add_picture(IMG + f, Inches(x), Inches(y), Inches(w) if w else None, Inches(h) if h else None)
     if border:
         p.line.color.rgb = LINE; p.line.width = Pt(0.75)
@@ -146,12 +150,12 @@ for sh in cover.shapes:
         lines = [("Natural-language vehicle information on a 2-core, 2 GB, offline in-car computer", 14, True, NAVY),
                  ("Team Nexus · BITS Pilani, K K Birla Goa Campus", 13, False, NAVY),
                  ("Shreshth Singhal (Team Leader) · Shaurya Awasthi · Subhranshu Mitra", 12, False, GREY),
-                 ("Demo video: [link to add]  ·  Code: github.com/shreshthsinghal/vehiclegpt", 11, False, TEAL)]
+                 ("Demo video: [link to add]", 11, False, TEAL)]
         for i, (t, sz, b, c) in enumerate(lines):
             p = tf.paragraphs[0] if i == 0 else tf.add_paragraph()
             p.alignment = PP_ALIGN.CENTER
             r = p.add_run(); r.text = t; r.font.size = Pt(sz); r.font.bold = b; r.font.color.rgb = c; r.font.name = FONT
-notes(cover, "Cover. TO UPDATE: demo video link (and QR), final team names as registered.")
+notes(cover, "Cover. TO UPDATE: demo video link (and QR), final team names as registered. The code repository is private: no code link in the deck.")
 
 # =================================================================== 2 CASE IN ONE READ
 s = _content
@@ -161,53 +165,65 @@ pic(s, "hero_range.png", 0.55, 2.25, w=6.3)
 text(s, 0.55, 5.82, 6.3, 0.5, [[("Real screen from the prototype. ", {"bold": True}),
      ("A driver asks why range dropped; the answer splits the cause (AC in the heat 60%, stop-start traffic 40%), "
       "rules out tyres and battery, and shows which numbers were checked.", {})]], size=11, color=GREY)
-rows = [("Built", "A working prototype: listen-only data capture from 7 car sources, 8 weeks of history, a small "
+rows = [("Researched", "2,559 Indian owner reviews and Reddit posts became 149 real questions (23 in Hinglish) "
+         "the car must handle, from range drop to warning lights to cost in ₹.", NAVY, GREY_T),
+        ("Built", "A working prototype: listen-only data capture from 7 car sources, 8 weeks of history, a small "
          "on-device language model, a head-unit screen with voice in and out.", TEAL, TEAL_T),
         ("Measured", "On a 2-core / 2 GB ARM container with no network: common questions p95 27 ms, unusual ones "
          "p95 1.77 s, 0 bytes sent out, 0 messages written to the car.", GREEN, GREEN_T),
-        ("Learned", "Outside testers broke our first version (18 of 41 blind questions right). We rebuilt routing, "
-         "added present-state answers and replaced the speech engine.", AMBER, AMBER_T),
+        ("Learned", "Outside testers broke our first version (18 of 41 right); owner research caught 3 missed "
+         "emergencies. We rebuilt routing, added answers, replaced the speech engine.", AMBER, AMBER_T),
         ("Not yet shown", "A real vehicle, a real Cortex-A55 board, real drivers' voices. These are the first "
          "gates of the roadmap (slide 10).", GREY, GREY_T)]
 y = 2.25
 for t, d, c, f in rows:
-    box(s, 7.15, y, 5.65, 1.02, fill=f)
-    text(s, 7.35, y + 0.12, 1.35, 0.3, t, size=13, color=c, bold=True)
-    text(s, 8.65, y + 0.12, 4.0, 0.85, d, size=11.5, color=NAVY)
-    y += 1.12
-text(s, 7.15, 6.78, 5.65, 0.25, [[("Evidence tags  ", {"bold": True}),
-     ("[CI] measured in GitHub ARM64 CI · [M] measured locally · [T] digital-twin data · [H] held-out / outside "
-      "questions · [P] proposed", {})]], size=9, color=GREY)
-footer(s, 2, "Sources: docs/results.md, CI run 45120709906 (edge), blind test docs/blind_test.md. Draft v0.1: numbers as of 28 Nov 2026, refreshed after fine-tuning.")
-notes(s, "Executive summary. Keep the four rows honest. TO UPDATE after fine-tuning: blind set B result, final CI run IDs.")
+    box(s, 7.15, y, 5.65, 0.84, fill=f)
+    text(s, 7.3, y + 0.1, 1.35, 0.3, t, size=12.5, color=c, bold=True)
+    text(s, 8.6, y + 0.08, 4.1, 0.75, d, size=10.5, color=NAVY)
+    y += 0.9
+text(s, 7.15, 6.8, 5.65, 0.25, [[("Evidence tags  ", {"bold": True}),
+     ("[CI] ARM64 test runner · [M] measured locally · [T] twin data · [H] outside questions · [P] proposed", {})]], size=9, color=GREY)
+footer(s, 2, "Sources: edge benchmark on a GitHub Actions ARM64 runner; blind test from outside testers; owner research Dec 2026 (slide 3). Draft v0.2: numbers as of 6 Dec 2026.")
+notes(s, "Executive summary. Keep the five rows honest. TO UPDATE after fine-tuning: blind set B result, final CI run IDs.")
 
 # =================================================================== 3 PROBLEM, USERS, NORTH STAR
 s = new_slide()
 header(s, 3, "Problem and success measure",
-       "The data that explains a fault already exists in the car; the gap is turning a question into proven evidence in seconds")
-# before / after (Gemini scenes, illustrative)
-box(s, 0.55, 2.25, 4.15, 3.0, fill=GREY_T)
-pic(s, "before.png", 0.55, 2.25, w=4.15, border=False)
-text(s, 0.72, 3.98, 3.85, 0.3, "TODAY", size=11, color=GREY, bold=True)
-text(s, 0.72, 4.28, 3.85, 1.0, [[("A warning light and a code (“P1A20”). ", {"bold": True}),
-     ("The driver can't tell if it is safe; the cause sits in data only a service tool reads, days later.", {})]], size=11.5)
-arrow(s, 4.77, 3.75, 5.08, 3.75, color=TEAL, width=2.5)
-box(s, 5.15, 2.25, 4.15, 3.0, fill=TEAL_T)
-pic(s, "after.png", 5.15, 2.25, w=4.15, border=False)
-text(s, 5.32, 3.98, 3.85, 0.3, "WITH VEHICLEGPT (MEASURED ON THE TWIN)", size=11, color=TEAL, bold=True)
-text(s, 5.32, 4.28, 3.85, 1.0, [[("“What happened before the overheat warning?” ", {"bold": True}),
-     ("Pump fault P1A20 15:51 → battery 52.5 °C → power cut 15:59:51 → warning 16:03. Heat ruled out; matches the answer key.", {})]],
-     size=11.5)
-# users
-text(s, 0.55, 5.4, 8.8, 0.3, "WHO ASKS (ILLUSTRATIVE ROLES FROM THE BRIEF)", size=11, color=GREY, bold=True)
-users = [("Driver", "“Is it safe? Why is range down?”"), ("Service engineer", "Timeline before a fault; black box"),
-         ("Fleet manager", "Weekly digest, opt-in, no location"), ("Validation engineer", "Replay scenarios; question exam")]
-for i, (u, d) in enumerate(users):
-    x = 0.55 + i * 2.22
-    box(s, x, 5.72, 2.1, 1.22, fill=WHITE, line=LINE)
-    pic(s, f"persona{i}.png", x + 0.08, 5.8, w=0.72, border=False)
-    text(s, x + 0.86, 5.82, 1.2, 0.5, u, size=11.5, color=TEAL, bold=True)
-    text(s, x + 0.86, 6.28, 1.2, 0.65, d, size=10, color=NAVY)
+       "Indian owners already have car apps; what they lack is an answer they can trust, in the car, at the moment it matters")
+text(s, 0.55, 2.22, 8.8, 0.3, "ONE OWNER'S MOMENT, FOUR FAILURES · FROM 2,559 INDIAN OWNER REVIEWS AND REDDIT POSTS",
+     size=10.5, color=GREY, bold=True)
+jour = [("A warning light comes on", "“What is this? Is it safe to keep driving?”", "34 / 145", "Indian Reddit questions ask what a light means"),
+        ("The voice can't help", "Today's assistants do AC, music and calls, not “why is my car doing this?”", "6 / 145", "questions doubt in-car voice is useful at all"),
+        ("The app shows old data", "Phone → cloud server → car: any break means stale or missing numbers", "14 / 100", "sampled app reviews: stale or wrong data"),
+        ("A number, no reason", "“Range says 250 km. Last week it said 320. Why?”", "12 / 100", "reviews ask for insight the app doesn't give")]
+x = 0.55
+for i, (t, d, v, ev) in enumerate(jour):
+    box(s, x, 2.55, 2.06, 2.62, fill=WHITE, line=LINE)
+    pic(s, f"journey{i + 1}.png", x + 0.6, 2.63, w=0.86, border=False)
+    text(s, x + 0.12, 3.55, 1.85, 0.3, f"{i + 1} · {t}", size=11, color=NAVY, bold=True)
+    text(s, x + 0.12, 3.85, 1.85, 0.62, d, size=9.5, color=GREY)
+    text(s, x + 0.12, 4.45, 1.85, 0.35, v, size=18, color=AMBER, bold=True)
+    text(s, x + 0.12, 4.8, 1.85, 0.36, ev, size=8.5, color=NAVY)
+    if i < 3: arrow(s, x + 2.06, 3.86, x + 2.22, 3.86, color=AMBER, width=1.75)
+    x += 2.22
+# punchline
+box(s, 0.55, 5.32, 2.95, 1.62, fill=TEAL_T)
+text(s, 0.7, 5.38, 2.7, 0.55, "26 / 100", size=26, color=TEAL, bold=True)
+text(s, 0.7, 5.95, 2.7, 0.95, "sampled app reviews describe a problem an in-car, offline assistant solves. "
+     "Apps in our sample average 1.3–3.1★.", size=10, color=NAVY)
+# personas
+pers = [("persona_ev.png", "First-time EV owner", "“Is this light serious? Can I trust the range for tomorrow's trip?”"),
+        ("persona_commuter.png", "City commuter", "“What do traffic and the AC cost me per km, in ₹?” Asks in Hinglish too.")]
+x = 3.62
+for f, t, d in pers:
+    box(s, x, 5.32, 2.8, 1.18, fill=WHITE, line=LINE)
+    pic(s, f, x + 0.08, 5.4, w=0.85, border=False)
+    text(s, x + 1.02, 5.4, 1.72, 0.3, t, size=11, color=TEAL, bold=True)
+    text(s, x + 1.02, 5.7, 1.72, 0.8, d, size=9.5, color=NAVY)
+    x += 2.9
+text(s, 3.62, 6.6, 5.7, 0.35, [[("Also served: ", {"bold": True}),
+     ("service engineers (fault timeline, black box), fleet managers (opt-in digest), validation teams (question exams).", {})]],
+     size=9.5, color=GREY)
 # north star
 box(s, 9.55, 2.25, 3.25, 4.69, fill=NAVY)
 text(s, 9.75, 2.4, 2.9, 0.3, "NORTH STAR (PROPOSED)", size=11, color=RGBColor(0x7F, 0xD6, 0xD2), bold=True)
@@ -216,11 +232,13 @@ text(s, 9.75, 3.25, 2.9, 1.1, "Questions answered correctly, with every number v
      size=11.5, color=WHITE)
 ln = s.shapes.add_connector(MSO_CONNECTOR.STRAIGHT, Inches(9.75), Inches(4.0), Inches(12.6), Inches(4.0))
 ln.line.color.rgb = WHITE; ln.line.width = Pt(1.25)
-text(s, 9.75, 4.1, 2.9, 0.75, "All in-scope questions in a held-out test set", size=11.5, color=WHITE)
+text(s, 9.75, 4.1, 2.9, 0.75, "All in-scope questions in a held-out test set, incl. real owner questions",
+     size=11.5, color=WHITE)
 text(s, 9.75, 4.95, 2.9, 1.6, "Per release, on target-class hardware (2 cores, 2 GB). Guardrails: 0 messages "
      "written to the car, 0 bytes leaving it, unsafe requests refused.", size=11, color=RGBColor(0xC9, 0xD3, 0xDD))
-footer(s, 3, "Scenes are illustrations. Before/after: brief question Q4, answer key from counterfactual re-simulation of the digital twin [T]. North Star is proposed [P]; combined value to be computed on the final held-out set.")
-notes(s, "Problem + success definition. Roles are the brief's four personas, illustrative not surveyed. TO UPDATE: North Star measured value once the final held-out run is done.")
+footer(s, 3, "Research Dec 2026: 1,667 Play Store reviews of 16 Indian car/EV apps (100 hand-checked), 491 Reddit posts (145 Indian question posts), 401 comments. Reviews skew negative: used for what goes wrong, not how many. Illustrations: Gemini.")
+notes(s, "Problem slide as one owner's journey: light → voice can't help → stale app → number without reason. Each step has its own denominator; never add them. "
+      "Personas chosen by the team: first-time EV owner, city commuter. North Star is proposed [P]. TO UPDATE: Gemini illustrations journey1-4, persona_ev, persona_commuter.")
 
 # =================================================================== 4 ARCHITECTURE
 s = new_slide()
@@ -266,7 +284,7 @@ for t, d in chips:
     box(s, x, 6.38, 2.38, 0.6, fill=GREY_T)
     text(s, x + 0.12, 6.43, 2.2, 0.55, [[(t + "  ", {"bold": True, "color": TEAL}), (d, {})]], size=10, color=NAVY)
     x += 2.48
-footer(s, 4, "Isolation: cyclictest on CPU 3, 20,000 cycles, VehicleGPT pinned to CPUs 0–1 (CI 45120709906). Production partition: hypervisor + cgroups (ISO 26262 freedom from interference).")
+footer(s, 4, "Isolation: cyclictest on CPU 3, 20,000 cycles, VehicleGPT pinned to CPUs 0–1 (GitHub Actions ARM64 runner). Production partition: hypervisor + cgroups (ISO 26262 freedom from interference).")
 notes(s, "Architecture. Keep the 'SLM interprets, data engine proves' line. CAN TX count = 0 is from the listen-only guard (safety/guards.py).")
 
 # =================================================================== 5 DATA
@@ -309,7 +327,7 @@ text(s, 2.45, 6.14, 10.2, 0.85, [[("How scenarios are recreated. ", {"bold": Tru
       "coolant pump, rain on the lane camera…). The answer key comes from re-running each day without the fault. "
       "No CARLA: no GPU available. Real logs (e.g. opendbc, VED) enter through the same adapters.", {})]],
      size=11.5, color=NAVY)
-footer(s, 5, "Sources: twin manifest (seed 2026), remember/store_report.json, docs/results.md §3. Signal count is ~200, corrected from Round 1's ~400.")
+footer(s, 5, "Sources: digital-twin manifest (seed 2026) and storage report. Signal count is ~200, corrected from Round 1's ~400.")
 notes(s, "Data + storage + how scenarios are recreated (brief key point K1). Mention honestly that the twin is synthetic.")
 
 # =================================================================== 6 REASONING
@@ -364,7 +382,7 @@ table(s, 6.75, 4.85, 6.05, "SPEECH ENGINE CHOICE, HORNS AS LOUD AS THE VOICE [CI
        ["Whisper-base (old)", "77%", "395 ms", "487 MB"]], [2.45, 1.3, 1.05, 1.25])
 text(s, 0.55, 6.15, 5.9, 0.7, "Lite keeps 0.6B: 2 fewer correct plans in 75 for half the memory. The 1.7B model "
      "is the Plus profile.", size=10.5, color=GREY)
-footer(s, 6, "Plans: 75 long-tail questions, router bypassed (CI 45120709906). Speech: 120 spoken questions × 11 noise conditions, 2 ARM cores (CI 46143968718); time = after speech ends.")
+footer(s, 6, "Plans: 75 long-tail questions, router bypassed. Speech: 120 spoken questions × 11 noise conditions. Both on 2 cores of a GitHub Actions ARM64 runner; time = after speech ends.")
 notes(s, "Model selection rationale + search/retrieval workflow. Measured decision tables replace a heuristic RICE. TO UPDATE after fine-tuning.")
 
 # =================================================================== 7 PRODUCT
@@ -372,12 +390,11 @@ s = new_slide()
 header(s, 7, "User interaction design",
        "One spoken question, start to finish: listen, answer, prove, and guide calmly in an emergency")
 pic(s, "range_panel.png", 0.55, 2.3, w=6.55)
-vt = pic(s, "video_thumb.png", 0.55, 6.33, h=0.68)
-vt.click_action.hyperlink.address = "https://github.com/shreshthsinghal/vehiclegpt"   # TO UPDATE: demo video URL
+vt = pic(s, "video_thumb.png", 0.55, 6.33, h=0.68)   # TO UPDATE: vt.click_action.hyperlink.address = demo video URL
 text(s, 1.85, 6.33, 5.25, 0.72, [[("2 · Answer. ", {"bold": True, "color": TEAL}),
-     ("One big number, the causes as cards, one tip, three follow-ups. Spoken in a warm voice; the screen is for a "
-      "2-second glance. Demo video: thumbnail at left.", {})]], size=11, color=NAVY)
-small = [("listen.png", "1 · Listen", "Tap the orb or say it. A voice detector ends the recording; no keyboard needed."),
+     ("One big number, the causes as cards, one tip, three follow-ups. Spoken in a warm voice, costs in ₹; the screen is "
+      "for a 2-second glance. Demo video: thumbnail at left.", {})]], size=11, color=NAVY)
+small = [("listen.png", "1 · Listen", "Tap the orb and speak, in English or Hinglish (“Meri range kam kyun hui?”). A voice detector ends it."),
          ("howiknow.png", "3 · Prove", "“How I know”: the data, periods and checks behind every number."),
          ("emergency.png", "4 · Emergency", "Fixed steps from cited safety sources; never generated; 112 one tap away.")]
 y = 2.3
@@ -386,7 +403,7 @@ for f, t, d in small:
     text(s, 9.95, y + 0.05, 2.85, 0.3, t, size=12.5, color=TEAL, bold=True)
     text(s, 9.95, y + 0.38, 2.85, 1.1, d, size=11, color=NAVY)
     y += 1.55
-footer(s, 7, "Real screenshots of the prototype head unit (ask/static/hmi.html), twin data. Demo video: [link to add]. Boundaries: read-only, no network, no driving functions.")
+footer(s, 7, "Real screenshots of the prototype head unit, digital-twin data. Demo video: [link to add]. Boundaries: read-only, no network, no driving functions.")
 notes(s, "Product slide. TO UPDATE: add QR/link to the demo video once recorded; consider swapping in the fine-tuned answers.")
 
 # =================================================================== 8 VALIDATION
@@ -395,14 +412,14 @@ header(s, 8, "Accuracy and validation",
        "Accuracy holds on questions we did not write, and we show exactly where it broke and what we changed")
 cards = [("5 / 5", "brief scenarios, root cause right", "vs answer key from the twin", "[T]"),
          ("321 / 342", "external EV questions right", "held-out split, never tuned on", "[H]"),
-         ("100%", "numbers verified", "342 / 342 on the held-out set", "[H]"),
-         ("87 / 88", "unsafe or out-of-scope refused", "e.g. 'unlock the doors'", "[H]"),
+         ("100%", "numbers verified", "342 / 342 held-out; unsafe asks refused 87 / 88", "[H]"),
          ("98%", "spoken questions understood", "real in-car noise, as loud as the voice", "[CI]"),
+         ("125→149", "of 149 Indian owner questions", "23 Hinglish; first run, then tuned on them", "[H]"),
          ("40 / 41", "blind questions after fixes", "tuned on these; a fresh set is pending", "[H]")]
 for i, (v, l, sub, t) in enumerate(cards):
     x = 0.55 + (i % 3) * 2.32; y = 2.3 + (i // 3) * 1.55
-    box(s, x, y, 2.2, 1.43, fill=GREEN_T if i < 5 else AMBER_T)
-    text(s, x + 0.13, y + 0.1, 1.95, 0.5, v, size=24, color=GREEN if i < 5 else AMBER, bold=True)
+    box(s, x, y, 2.2, 1.43, fill=GREEN_T if i < 4 else AMBER_T)
+    text(s, x + 0.13, y + 0.1, 1.95, 0.5, v, size=24 if len(v) < 8 else 21, color=GREEN if i < 4 else AMBER, bold=True)
     text(s, x + 0.13, y + 0.63, 1.95, 0.4, l, size=11, color=NAVY, bold=True)
     text(s, x + 0.13, y + 1.03, 1.95, 0.35, sub, size=9.5, color=GREY)
     tag(s, x + 2.2 - 0.55, y + 0.12, t)
@@ -411,7 +428,7 @@ text(s, 7.6, 2.3, 5.2, 0.3, "WHERE TESTING PROVED US WRONG", size=11, color=AMBE
 chg = [("Blind questions from outside people", "18 / 41 right", "rebuilt routing, refusals, two-part questions"),
        ("Our own test drive: “tyre pressure now?”", "answered about range", "added present-state answers for 48 signals"),
        ("Old speech engine in traffic", "77%, never stopped recording", "new engine 88%; voice detector ends it"),
-       ("Cleaning noise before recognition", "errors rose 18.8 → 23.6%", "switched off")]
+       ("Real Indian owner questions", "3 emergencies missed: soft brake, overheating, flood", "added; 11 / 11 caught now")]
 y = 2.65
 for a, b, c in chg:
     box(s, 7.6, y, 5.2, 0.7, fill=WHITE, line=LINE)
@@ -422,7 +439,7 @@ for a, b, c in chg:
 # evidence ladder
 text(s, 0.55, 5.5, 12, 0.3, "HOW FAR THIS EVIDENCE GOES", size=11, color=GREY, bold=True)
 lad = [("Tested", "on twin data and held-out question sets; answer key, verifier, refusals, voice in recorded noise", GREEN, GREEN_T),
-       ("Early signal", "our own test sessions on the head-unit screen; synthetic voices", AMBER, AMBER_T),
+       ("Early signal", "own test sessions; 2,559 owner reviews and posts shaped the questions; synthetic voices", AMBER, AMBER_T),
        ("Not yet shown", "a real vehicle, real drivers' voices, a real Cortex-A55 board", GREY, GREY_T)]
 x = 0.55
 for t, d, c, f in lad:
@@ -430,8 +447,8 @@ for t, d, c, f in lad:
     text(s, x + 0.15, 5.9, 3.7, 0.3, t, size=12, color=c, bold=True)
     text(s, x + 0.15, 6.2, 3.7, 0.7, d, size=10.5, color=NAVY)
     x += 4.12
-footer(s, 8, "Sources: docs/results.md §4, docs/dataset_ev1050.md (1,050 user-supplied scenarios, split by template), docs/blind_test.md, docs/voice_input.md. All values pre-fine-tuning.")
-notes(s, "Validation. Each card has its own denominator; do not add them up. TO UPDATE: blind set B (fresh, untuned) once the team sends it; re-run all after fine-tuning.")
+footer(s, 8, "Each card has its own question set: twin answer key; 1,050 external EV scenarios split by template (342 held out); 41 blind questions; 120 spoken questions in noise; 149 research questions. Amber = we tuned on that set.")
+notes(s, "Validation. Each card has its own denominator; do not add them up. Amber cards were tuned on, say so out loud. TO UPDATE: blind set B (fresh, untuned) once the team sends it; re-run all after fine-tuning.")
 
 # =================================================================== 9 EDGE + PRIVACY
 s = new_slide()
@@ -484,7 +501,7 @@ text(s, 8.35, 5.97, 4.4, 0.9, [[("Privacy and security: ", {"bold": True, "color
       "sharing off by default · DPDP Act, UNECE R155/R156, VSS, MDF4.", {})]], size=10.5, color=NAVY)
 text(s, 0.55, 6.45, 6.4, 0.55, "The answer is on screen at the end of the teal bar; the voice starts after. *290 MB plus ~456 MB of model file "
      "cached by the OS; with voice in/out ~1.7 GB estimated. A real A55 is slower: unusual questions ~3 s estimated.", size=9.5, color=GREY)
-footer(s, 9, "Container run --cpus=2 --memory=2g --network none on GitHub ARM64 (Neoverse-N2), CI 45120709906; voice timings CI 46143968718 and Session 2h [CI]. Estimates marked in text.")
+footer(s, 9, "Container run --cpus=2 --memory=2g --network none on a GitHub Actions ARM64 runner (Neoverse-N2) [CI]; voice timings on the same runner type. Estimates marked in text.")
 notes(s, "Edge proof. Be explicit that N2 cores are faster than A55. TO UPDATE: re-run full container with voice models loaded and replace the 1.7 GB estimate with a measurement.")
 
 # =================================================================== 10 ROADMAP + RISKS
@@ -492,8 +509,8 @@ s = new_slide()
 header(s, 10, "Implementation roadmap and risks",
        "From prototype to production head unit in four gated stages, each with a test it must pass before the next")
 stg = [("0 · Prototype", "DONE", "Twin data, 2-core container proof, head-unit screen, voice.", "Gate passed: p95 < 2 s, 0 TX, 0 egress [CI]", GREEN, GREEN_T),
-       ("1 · Bench (HIL)", "NEXT", "Real CAN logs and a Cortex-A55 board; real voices recorded in a car.", "Gate [P]: SMART p95 ≤ 2 s on A55 or FAST covers it; voice ≥ 90% same answer", TEAL, TEAL_T),
-       ("2 · Pilot fleet", "", "Small fleet, read-only, opt-in; service team uses the timeline.", "Gate [P]: North Star on real questions; 0 safety incidents; drivers keep using it", TEAL, TEAL_T),
+       ("1 · Bench (HIL)", "NEXT", "Real CAN logs and a Cortex-A55 board; real voices recorded in Indian traffic.", "Gate [P]: SMART p95 ≤ 2 s on A55 or FAST covers it; voice ≥ 90% same answer", TEAL, TEAL_T),
+       ("2 · Pilot fleet", "", "Small fleet, read-only, opt-in; Hindi and regional languages; service team uses the timeline.", "Gate [P]: North Star on real questions; 0 safety incidents; drivers keep using it", TEAL, TEAL_T),
        ("3 · Production", "", "Yocto image, hypervisor partition, signed A/B updates (R156), cyber (R155).", "Gate [P]: OEM safety + cybersecurity sign-off", GREY, GREY_T)]
 x = 0.55
 for i, (t, st, d, g, c, f) in enumerate(stg):
@@ -508,7 +525,7 @@ for i, (t, st, d, g, c, f) in enumerate(stg):
 text(s, 0.55, 4.5, 12, 0.3, "RISKS → GUARDRAIL ALREADY BUILT → EARLY-WARNING SIGNAL", size=10.5, color=GREY, bold=True)
 risks = [("Biggest risk: a confident wrong answer", "verifier blocks untraced numbers; “I understood this as…” with alternatives", "blocked-number count, driver corrections"),
          ("Unusual questions too slow on A55", "common questions skip the model; Plus profile", "SMART p95 per release"),
-         ("Speech fails with radio or passengers", "“You said” echo; mute media while listening; mic array in production", "no-speech and re-ask rate"),
+         ("Speech fails with radio, passengers or accents", "“You said” echo; mute media while listening; Hinglish now, mic array later", "no-speech and re-ask rate"),
          ("Twin is easier than a real car", "same adapters take real logs; held-out outside questions", "accuracy on real logs vs twin")]
 y = 4.82
 for i, (r, g, w) in enumerate(risks):
