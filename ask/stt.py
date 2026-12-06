@@ -225,7 +225,26 @@ class Session:
     def finish(self) -> dict:
         if self.speech_s < 0.2:
             return {"text": "", "heard": False, "ms": 0, "model": engine_name()}
-        return transcribe_samples(np.concatenate(self.audio) if self.audio else np.zeros(0, np.float32))
+        x = np.concatenate(self.audio) if self.audio else np.zeros(0, np.float32)
+        r = transcribe_samples(x)
+        if os.environ.get("VGPT_STT_SAVE") == "1":
+            save_clip(x, r)
+        return r
+
+
+def save_clip(x: np.ndarray, r: dict) -> None:
+    """Opt-in debugging (VGPT_STT_SAVE=1): keep the question's audio ON THIS COMPUTER (data/stt_debug/) with what was
+    heard, so eval/stt_compare.py can replay it through other speech models. Off by default; delete the folder any time."""
+    import json
+    d = ROOT / "data" / "stt_debug"
+    d.mkdir(parents=True, exist_ok=True)
+    stem = time.strftime("%Y%m%d-%H%M%S")
+    pcm = (np.clip(x, -1, 1) * 32767).astype("<i2")
+    with wave.open(str(d / f"{stem}.wav"), "wb") as w:
+        w.setnchannels(1); w.setsampwidth(2); w.setframerate(SR); w.writeframes(pcm.tobytes())
+    (d / f"{stem}.json").write_text(json.dumps({"heard": r.get("text", ""), "model": r.get("model"),
+                                                "peak": round(float(np.abs(x).max()) if len(x) else 0, 3),
+                                                "seconds": round(len(x) / SR, 2)}), encoding="utf-8")
 
 
 _sessions: dict[str, Session] = {}
