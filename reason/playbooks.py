@@ -779,6 +779,22 @@ def charging_history(ctx: Ctx, q: str, plan: dict) -> Answer:
         if not stated:
             a.why.append(f"I assumed ₹{fmt_num(rate)} per unit. Tell me your rate for your exact cost.")
         return a
+    if re.search(r"\b(hot|heat\w*|warm|temp\w*)\b", ql) and re.search(r"\blast\b|\bthat\b|\bthis\b", ql) and ch:
+        pool = dc if re.search(r"fast|\bdc\b", ql) and dc else ch
+        c = pool[-1]
+        typ = [x["batt_tmax_c"] for x in pool]
+        f("t_max", r1(c["batt_tmax_c"])); f("t_amb", r1(c["ambient_avg_c"])); f("t_rise", r1(c["batt_tmax_c"] - c["ambient_avg_c"]))
+        f("t_typ", r1(sum(typ) / len(typ))); f("c_day", fmt_time(c["start_ts"])); f("n_pool", len(pool))
+        kind = "DC fast" if c["charger"] == "DC_FAST" else "home AC"
+        hot = c["batt_tmax_c"] >= 45
+        a.what = (f"During your last {kind} charge ({fmt_time(c['start_ts'])}) the battery peaked at {r1(c['batt_tmax_c'])} °C, "
+                  f"{r1(c['batt_tmax_c'] - c['ambient_avg_c'])} °C above the {r1(c['ambient_avg_c'])} °C outside. "
+                  + ("That is hot; the car may slow charging to protect the battery." if hot else "That is within the normal range."))
+        if hot:
+            f("hot_line", 45, "°C", "threshold used for 'hot'")
+        a.why.append(f"Your {len(pool)} {kind} charges peaked at {r1(sum(typ) / len(typ))} °C on average.")
+        a.evidence.append("charges table: peak battery temperature and outside temperature per session")
+        return a
     if re.search(r"charg\w* (stop|stopped|cut|ended|interrupted|paused)|stop(ped)? charging|interrupted", ql) and ch:
         c = ch[-1]
         f("c_start", r1(c["soc_start"])); f("c_end", r1(c["soc_end"])); f("c_min", r1(c["duration_min"]))

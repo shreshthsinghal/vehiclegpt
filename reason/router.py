@@ -246,6 +246,12 @@ class Router:
         if re.search(r"batter\w*\b[^.?!]*\bdegrad|degrad\w*\b[^.?!]*\bbatter|battery health|state of health|\bsoh\b", q) and not re.search(r"charg", q):
             return Route("signal_trend" if re.search(r"since|over time|trend|last (few )?(weeks|months)|degrad|declin|worse|dropping|falling|going down|changed", q) else "vehicle_status_now",
                          1.0, 1.0, True, [])
+        if re.search(r"batter\w*\b[^.?!]*\b(hot|heat\w*|temp\w*|warm)\b[^.?!]*\bcharg|charg\w*\b[^.?!]*\bbatter\w*\b[^.?!]*\b(hot|heat\w*|warm)\b", q):
+            return Route("charging_history", 1.0, 1.0, True, [])
+        if re.search(r"sensor (issue|problem|fault|error)|(service|mechanic|dealer)\w*\b[^.?!]*\b(says?|said|told)\b", q):
+            return Route("dtc_lookup", 1.0, 1.0, True, [])
+        if re.search(r"((some|these|several|many|multiple|few|all the|all these|bunch of|lots of) (symbols?|lights?|icons?|warnings?)|symbols?|icons?) (came|come|are|turned|lit) (on|up)", q) and re.search(r"what|why|going on|mean", q):
+            return Route("safety_log", 1.0, 1.0, True, [])
         sig = find_signals(q)
         if sig and re.search(NOW_WORDS, q) and not re.search(TREND_WORDS, q):
             return Route("vehicle_status_now", 1.0, 1.0, True, [])
