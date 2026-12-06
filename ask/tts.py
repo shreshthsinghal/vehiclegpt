@@ -58,28 +58,40 @@ def for_ear(text: str) -> str:
     return t
 
 
+JOIN = r"\b(and|but|so|because|while|which|with|then|from|than|after|before|since|that|at|on|of|in|to|for|about)\b"
+
+
+def _cut(words: list[str], hi: int, lo: int = 2) -> int:
+    """Best place to split `words` at or before position `hi`: after , ; : first, then before a joining word or "("."""
+    hi = min(hi, len(words) - 1)
+    for i in range(hi, lo - 1, -1):
+        if re.search(r"[,;:]$", words[i - 1]):
+            return i
+    for i in range(hi, max(lo, 3) - 1, -1):
+        if re.fullmatch(JOIN, words[i].lower()) or words[i].startswith("("):
+            return i
+    return 0
+
+
 def sentences(text: str, max_words: int = 14) -> list[str]:
-    """Short chunks: sentence ends first, then commas/semicolons for long sentences."""
+    """Chunks for speaking, growing in size: about 5 words, then 9, then up to `max_words`.
+
+    The driver hears chunk 1 while chunk 2 is being made, so each chunk must take less time to make than the one
+    before it takes to play. A short first chunk starts the voice fast; growing chunks keep it from pausing mid-answer.
+    Splits at sentence ends first, then after , ; : and only then before joining words like "and", "of" or "(".
+    """
     out = []
+    budgets = [5, 9]
     for s in re.split(r"(?<=[.!?])\s+", text.strip()):
         words = s.split()
-        if len(words) <= max_words:
-            if s:
-                out.append(s)
-            continue
-        cur = []
-        for part in re.split(r"(?<=[,;:])\s+", s):
-            if cur and len(" ".join(cur + [part]).split()) > max_words:
-                out.append(" ".join(cur)); cur = []
-            cur.append(part)
-        if cur:
-            out.append(" ".join(cur))
-    # the first chunk decides how soon the driver hears anything: keep it short (split at the first , : ;)
-    if out and len(out[0].split()) > 7:
-        head = re.split(r"(?<=[,;:])\s+", out[0], maxsplit=1)
-        if len(head) == 2 and len(head[0].split()) >= 2:
-            out[:1] = head
-    return out
+        while words:
+            n = budgets[len(out)] if len(out) < len(budgets) else max_words
+            if len(words) <= n:
+                out.append(" ".join(words)); break
+            cut = _cut(words, n) or _cut(words, max_words, n + 1) or min(n if len(out) >= len(budgets) else max_words,
+                                                                       len(words))
+            out.append(" ".join(words[:cut])); words = words[cut:]
+    return [c for c in out if c]
 
 
 # ------------------------------------------------------------------ engines
@@ -129,8 +141,32 @@ def to_wav(samples, rate: int) -> bytes:
     return buf.getvalue()
 
 
-@lru_cache(maxsize=64)
+_inflight: dict = {}
+_inflight_lock = threading.Lock()
+
+
 def speak(text: str, style: str = "warm") -> tuple[bytes, dict]:
+    """One chunk of speech as WAV. Cached, and a chunk already being made (e.g. prefetched by the server right after
+    the answer) is waited for instead of being made twice."""
+    key = (text, style)
+    with _inflight_lock:
+        ev = _inflight.get(key)
+        mine = ev is None
+        if mine:
+            ev = _inflight[key] = threading.Event()
+    if not mine:
+        ev.wait(30)
+    try:
+        return _speak(text, style)
+    finally:
+        if mine:
+            with _inflight_lock:
+                _inflight.pop(key, None)
+            ev.set()
+
+
+@lru_cache(maxsize=64)
+def _speak(text: str, style: str = "warm") -> tuple[bytes, dict]:
     """One chunk of speech as WAV (cached: follow-up chips and repeated phrases play instantly)."""
     name, synth = engine()
     if synth is None:

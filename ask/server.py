@@ -114,7 +114,23 @@ class App:
             ans = self.vg.ask(question[:300])
             d = ans.to_dict()
             d["ui"] = present.build(ans)
-            return d
+        self.prefetch_voice(d["ui"].get("voice") or d["ui"].get("say") or d.get("what", ""), d["ui"].get("voice_style", "warm"))
+        return d
+
+    @staticmethod
+    def prefetch_voice(text: str, style: str):
+        """Start making the first spoken sentences now, while the screen animates the answer in: by the time the
+        head unit asks for them they are ready (tts.speak is cached), so the driver hears the reply sooner."""
+        if not text or tts.available() == "none":
+            return
+
+        def run():
+            for c in tts.sentences(tts.for_ear(text[:1200]))[:3]:
+                try:
+                    tts.speak(c[:400], style)
+                except Exception:                 # noqa: BLE001
+                    return
+        threading.Thread(target=run, daemon=True).start()
 
     def days(self) -> list:
         trips = self.st.table("trips")

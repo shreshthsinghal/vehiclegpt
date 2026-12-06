@@ -598,15 +598,15 @@ async function ask(q){
   setState("think");
   const steps = $$(".step"); let k = 0;
   steps[0].classList.add("on");
-  const tick = setInterval(() => { if (k < steps.length - 1) { steps[k].className = "step done"; k++; steps[k].classList.add("on"); } }, 260);
+  const tick = setInterval(() => { if (k < steps.length - 1) { steps[k].className = "step done"; k++; steps[k].classList.add("on"); } }, 110);
   const t0 = performance.now();
   let a;
   try { a = await (await fetch("/api/ask", {method:"POST", headers:{"Content-Type":"application/json"}, body: JSON.stringify({question:q})})).json(); }
   catch(e){ a = {what:"I couldn't reach the vehicle data service.", ui:{cards:[], follow:[], say:"", kind:"answer"}, verified:false, why:[], proof:[], evidence:[], timings_ms:{}}; }
   const wall = performance.now() - t0;
-  await sleep(Math.max(0, 780 - wall));     // let the three steps play; the measured time shown is the real one
+  await sleep(Math.max(0, 320 - wall));     // a short beat so the steps register; the voice is already being made
   clearInterval(tick); steps.forEach(s => s.className = "step done");
-  await sleep(120);
+  await sleep(40);
   S.turns.push({q, a}); S.last = a;
   render(a, wall);
   setState("answer");
