@@ -1,4 +1,6 @@
 """Phase 5 tests: HMI server endpoints, role-based access, MDF4 export, privacy counters."""
+import re
+from pathlib import Path
 import json
 import threading
 import urllib.error
@@ -144,3 +146,10 @@ def test_live_listening_needs_a_real_voice():
     r = stt.session_feed(sid, (noise * 32767).astype(np.int16).tobytes())
     assert r["speech_s"] < 0.3 and not r["ended"]
     assert stt.session_end(sid)["heard"] is False
+
+
+def test_page_policy_lets_the_warm_voice_play():
+    """The warm voice is played from in-memory audio (blob: URLs); the page policy must allow it, still nothing remote."""
+    src = (Path(__file__).resolve().parents[1] / "ask" / "server.py").read_text(encoding="utf-8")
+    csp = re.search(r"default-src[^\"]*\"[\s\S]*?media-src [^\"]*", src).group(0)
+    assert "media-src 'self' blob:" in csp and "http" not in csp

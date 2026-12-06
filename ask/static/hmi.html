@@ -720,8 +720,10 @@ function playBlob(blob, id){
       outCtx = outCtx || new (window.AudioContext || window.webkitAudioContext)();
       const src = outCtx.createMediaElementSource(au); outAn = outCtx.createAnalyser(); outAn.fftSize = 512; outBuf = new Float32Array(512);
       src.connect(outAn); outAn.connect(outCtx.destination);
+      if (outCtx.state === "suspended") outCtx.resume().catch(() => {});   // a suspended context would play silence
     }catch(e){ outAn = null; }
-    const done = () => { if (curAudio === au) curAudio = null; res(); };
+    let started = false; au.onplaying = () => { started = true; };
+    const done = () => { if (curAudio === au) curAudio = null; res(started); };
     au.onended = done; au.onerror = done; au.onpause = done;
     au.play().catch(done);
     const guard = setInterval(() => { if (id !== playId) { clearInterval(guard); au.pause(); done(); } if (au.ended) clearInterval(guard); }, 100);
@@ -752,7 +754,8 @@ async function say(text, style = "warm"){
         const blob = await next; if (id !== playId) return;
         if (!blob) throw new Error("voice unavailable");
         if (i + 1 < chunks.length) next = fetchChunk(chunks[i + 1], style);   // prepare the next sentence while this one plays
-        await playBlob(blob, id); if (id !== playId) return;
+        const ok = await playBlob(blob, id); if (id !== playId) return;
+        if (!ok) throw new Error("audio could not play");                   // fall back to the on-device system voice
       }
     } else await sayLocal(text, id);
   }catch(e){ if (id === playId) await sayLocal(text, id); }

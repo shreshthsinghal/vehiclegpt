@@ -262,7 +262,7 @@ def make_handler(app: App):
             self.send_header("Content-Length", str(len(data)))
             self.send_header("Cache-Control", "no-store")
             self.send_header("Content-Security-Policy", "default-src 'self'; style-src 'self' 'unsafe-inline'; "
-                             "script-src 'self' 'unsafe-inline'; img-src 'self' data:; connect-src 'self'; media-src 'self'")
+                             "script-src 'self' 'unsafe-inline'; img-src 'self' data:; connect-src 'self'; media-src 'self' blob:")
             self.send_header("Permissions-Policy", "microphone=(self)")
             for k, v in (extra or {}).items():
                 self.send_header(k, v)
