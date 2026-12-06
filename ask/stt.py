@@ -45,9 +45,20 @@ def model_dir() -> Path:
     return Path(os.environ.get("VGPT_STT_DIR", ROOT / "models" / "stt"))
 
 
+def _big_machine() -> bool:
+    try:
+        import psutil
+        return psutil.virtual_memory().total >= 6 * 2**30
+    except Exception:                                   # noqa: BLE001
+        return False
+
+
 def engine_name() -> str | None:
+    """VGPT_STT_ENGINE if set. Otherwise the larger Parakeet-0.6B when it is installed and the machine has >= 6 GB
+    (it hears real voices and Indian accents better), else the small Parakeet-110M meant for the 2 GB car computer."""
     want = os.environ.get("VGPT_STT_ENGINE")
-    names = [want] if want else [DEFAULT] + [n for n in ENGINES if n != DEFAULT]
+    first = ["parakeet-0.6b", DEFAULT] if _big_machine() else [DEFAULT]
+    names = [want] if want else first + [n for n in ENGINES if n not in first]
     for n in names:
         if n in ENGINES and (model_dir() / ENGINES[n] / "tokens.txt").exists() or \
                 n == "whisper-base" and (model_dir() / ENGINES[n] / "base.en-tokens.txt").exists():

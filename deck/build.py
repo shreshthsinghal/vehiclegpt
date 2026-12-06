@@ -165,7 +165,7 @@ pic(s, "hero_range.png", 0.55, 2.25, w=6.3)
 text(s, 0.55, 5.82, 6.3, 0.5, [[("Real screen from the prototype. ", {"bold": True}),
      ("A driver asks why range dropped; the answer splits the cause (AC in the heat 60%, stop-start traffic 40%), "
       "rules out tyres and battery, and shows which numbers were checked.", {})]], size=11, color=GREY)
-rows = [("Researched", "2,559 Indian owner reviews and Reddit posts became 149 real questions (23 in Hinglish) "
+rows = [("Researched", "2,559 Indian owner reviews and Reddit posts became 126 real questions "
          "the car must handle, from range drop to warning lights to cost in ₹.", NAVY, GREY_T),
         ("Built", "A working prototype: listen-only data capture from 7 car sources, 8 weeks of history, a small "
          "on-device language model, a head-unit screen with voice in and out.", TEAL, TEAL_T),
@@ -213,7 +213,7 @@ text(s, 0.7, 5.95, 2.7, 0.95, "sampled app reviews describe a problem an in-car,
      "Apps in our sample average 1.3–3.1★.", size=10, color=NAVY)
 # personas
 pers = [("persona_ev.png", "First-time EV owner", "“Is this light serious? Can I trust the range for tomorrow's trip?”"),
-        ("persona_commuter.png", "City commuter", "“What do traffic and the AC cost me per km, in ₹?” Asks in Hinglish too.")]
+        ("persona_commuter.png", "City commuter", "“What do traffic and the AC cost me per km, in ₹?” Wants one number, not a chart.")]
 x = 3.62
 for f, t, d in pers:
     box(s, x, 5.32, 2.8, 1.18, fill=WHITE, line=LINE)
@@ -394,7 +394,7 @@ vt = pic(s, "video_thumb.png", 0.55, 6.33, h=0.68)   # TO UPDATE: vt.click_actio
 text(s, 1.85, 6.33, 5.25, 0.72, [[("2 · Answer. ", {"bold": True, "color": TEAL}),
      ("One big number, the causes as cards, one tip, three follow-ups. Spoken in a warm voice, costs in ₹; the screen is "
       "for a 2-second glance. Demo video: thumbnail at left.", {})]], size=11, color=NAVY)
-small = [("listen.png", "1 · Listen", "Tap the orb and speak, in English or Hinglish (“Meri range kam kyun hui?”). A voice detector ends it."),
+small = [("listen.png", "1 · Listen", "Tap the orb and just speak. A voice detector hears when you stop, even in traffic."),
          ("howiknow.png", "3 · Prove", "“How I know”: the data, periods and checks behind every number."),
          ("emergency.png", "4 · Emergency", "Fixed steps from cited safety sources; never generated; 112 one tap away.")]
 y = 2.3
@@ -414,7 +414,7 @@ cards = [("5 / 5", "brief scenarios, root cause right", "vs answer key from the 
          ("321 / 342", "external EV questions right", "held-out split, never tuned on", "[H]"),
          ("100%", "numbers verified", "342 / 342 held-out; unsafe asks refused 87 / 88", "[H]"),
          ("98%", "spoken questions understood", "real in-car noise, as loud as the voice", "[CI]"),
-         ("125→149", "of 149 Indian owner questions", "23 Hinglish; first run, then tuned on them", "[H]"),
+         ("105→126", "of 126 Indian owner questions", "first run, then tuned on them", "[H]"),
          ("40 / 41", "blind questions after fixes", "tuned on these; a fresh set is pending", "[H]")]
 for i, (v, l, sub, t) in enumerate(cards):
     x = 0.55 + (i % 3) * 2.32; y = 2.3 + (i // 3) * 1.55
@@ -428,7 +428,7 @@ text(s, 7.6, 2.3, 5.2, 0.3, "WHERE TESTING PROVED US WRONG", size=11, color=AMBE
 chg = [("Blind questions from outside people", "18 / 41 right", "rebuilt routing, refusals, two-part questions"),
        ("Our own test drive: “tyre pressure now?”", "answered about range", "added present-state answers for 48 signals"),
        ("Old speech engine in traffic", "77%, never stopped recording", "new engine 88%; voice detector ends it"),
-       ("Real Indian owner questions", "3 emergencies missed: soft brake, overheating, flood", "added; 11 / 11 caught now")]
+       ("Real Indian owner questions", "3 emergencies missed: soft brake, overheating, flood", "added; 9 / 9 caught now")]
 y = 2.65
 for a, b, c in chg:
     box(s, 7.6, y, 5.2, 0.7, fill=WHITE, line=LINE)
@@ -447,7 +447,7 @@ for t, d, c, f in lad:
     text(s, x + 0.15, 5.9, 3.7, 0.3, t, size=12, color=c, bold=True)
     text(s, x + 0.15, 6.2, 3.7, 0.7, d, size=10.5, color=NAVY)
     x += 4.12
-footer(s, 8, "Each card has its own question set: twin answer key; 1,050 external EV scenarios split by template (342 held out); 41 blind questions; 120 spoken questions in noise; 149 research questions. Amber = we tuned on that set.")
+footer(s, 8, "Each card has its own question set: twin answer key; 1,050 external EV scenarios split by template (342 held out); 41 blind questions; 120 spoken questions in noise; 126 research questions. Amber = we tuned on that set.")
 notes(s, "Validation. Each card has its own denominator; do not add them up. Amber cards were tuned on, say so out loud. TO UPDATE: blind set B (fresh, untuned) once the team sends it; re-run all after fine-tuning.")
 
 # =================================================================== 9 EDGE + PRIVACY
@@ -525,7 +525,7 @@ for i, (t, st, d, g, c, f) in enumerate(stg):
 text(s, 0.55, 4.5, 12, 0.3, "RISKS → GUARDRAIL ALREADY BUILT → EARLY-WARNING SIGNAL", size=10.5, color=GREY, bold=True)
 risks = [("Biggest risk: a confident wrong answer", "verifier blocks untraced numbers; “I understood this as…” with alternatives", "blocked-number count, driver corrections"),
          ("Unusual questions too slow on A55", "common questions skip the model; Plus profile", "SMART p95 per release"),
-         ("Speech fails with radio, passengers or accents", "“You said” echo; mute media while listening; Hinglish now, mic array later", "no-speech and re-ask rate"),
+         ("Speech fails with radio, passengers or accents", "“You said” echo; mute media while listening; larger speech model; mic array", "no-speech and re-ask rate"),
          ("Twin is easier than a real car", "same adapters take real logs; held-out outside questions", "accuracy on real logs vs twin")]
 y = 4.82
 for i, (r, g, w) in enumerate(risks):

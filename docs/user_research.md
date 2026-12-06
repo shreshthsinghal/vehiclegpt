@@ -62,6 +62,8 @@ Owners describe voice assistants as a gimmick that only works for AC, music and 
 
 ## 4. Question bank and what we fixed
 
+> **Team decision, 6 Dec 2026: Hinglish is out of scope for Round 2.** The on-device speech models are English-only, so spoken Hinglish was not transcribed reliably in our own tests. Typed Hinglish still works, and the 23 Hinglish questions stay in the bank as a regression test. The deck and demo claim English only; Hindi and regional languages are on the pilot roadmap.
+
 `eval/real_questions.yaml` holds **149 questions**, each written in our own words and tagged with the evidence theme it came from:
 - **126 in English** and **23 in Hinglish** (for example "Meri range itni kam kyun ho gayi?", "AC 22 pe kar do").
 - Run it with `python -m eval.run_real`.
@@ -141,4 +143,4 @@ The punchline: 26 of 100 reviews describe a problem that an in-car, offline assi
 4. tyres
 5. charging cost and running cost in ₹
 
-**Onboarding.** Open with three example questions in voice, including one in Hinglish, and a privacy line: "nothing leaves the car".
+**Onboarding.** Open with three example questions in voice and a privacy line: "nothing leaves the car".
