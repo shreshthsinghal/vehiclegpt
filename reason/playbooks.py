@@ -174,11 +174,19 @@ def range_drop(ctx: Ctx, q: str, plan: dict) -> Answer:
     f("nA", len(A)); f("nB", len(B)); f("hwA", r1(hw(A))); f("hwB", r1(hw(B)))
     f("wA", wA.fmt()); f("wB", wB.fmt()); f("span_weeks", round(wB.days() / 7), "weeks", "window")
     down = range_chg < 0
+    nw = round(wB.days() / 7)
     cmp_txt = (f"in {wB.label} than in {wA.label} ({wA.fmt()})" if long_view else
-               f"than in the previous {round(wB.days() / 7)} weeks")
+               f"than in the previous {'week' if nw == 1 else f'{nw} weeks'}")
     a.what = (f"Your displayed range is {abs(r1(range_chg))}% {'lower' if down else 'higher'} {cmp_txt} at the "
-              f"same charge level: energy use rose from {r1(consA)} to {r1(consB)} kWh/100 km "
+              f"same charge level: energy use {'rose' if delta > 0 else 'fell'} from {r1(consA)} to {r1(consB)} kWh/100 km "
               f"({r1(delta / consA * 100):+}%).")
+    if delta <= 0:
+        a.what = "Your range isn't lower. " + a.what
+        a.why = [f"Outside temperature on your drives went from {r1(ambA)} to {r1(ambB)} °C, and the car was stopped "
+                 f"{r1(sg(A))}% of the time before vs {r1(sg(B))}% now.",
+                 "Ask about the last two weeks or a specific date if you noticed a drop then."]
+        a.proof = [("trips compared", f"{len(A)} vs {len(B)}"), ("periods", f"{wA.fmt()} vs {wB.fmt()}")]
+        return a
     causes = [(heat_share, f"Air-conditioning in hotter weather: ~{heat_share}% of the increase. Average outside "
                            f"temperature on your drives went from {r1(ambA)} to {r1(ambB)} °C and AC energy from "
                            f"{r1(acA / dist(A) * 100)} to {r1(acB / dist(B) * 100)} kWh/100 km."),

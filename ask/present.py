@@ -117,6 +117,9 @@ def warm(ans, ui: dict) -> tuple[str, str]:
             unit = CATALOGUE[k0][2] if CATALOGUE[k0][4] is None else ""
             return f"The {CATALOGUE[k0][1]} is {n(v)} {unit} right now.".replace(" .", "."), "warm"
         return ans.what, "warm"
+    if i == "range_drop" and "range_change_pct" in f and f["range_change_pct"] >= 0:
+        return (f"Good news: your range isn't lower. It's about {n(f['range_change_pct'])}% higher than before, "
+                f"because the car used a little less energy per kilometre."), "warm"
     if i == "range_drop" and "range_change_pct" in f:
         return (f"Good question. Your range is down about {n(abs(f['range_change_pct']))}%. Mostly that's the air-conditioning "
                 f"working harder in the heat, plus a bit more stop-start traffic. Your tyres and battery are fine."), "warm"
@@ -276,6 +279,13 @@ def build(ans) -> dict:
         if tyres:
             cards.append({"icon": "tyre", "name": "Lowest tyre", "value": f"{_num(min(tyres))} kPa", "tone": "ok"})
         say = f"You have about {_num(f['range'])} kilometres of range, with the battery at {_num(f.get('state_of_charge', ''))} percent."
+    elif i == "range_drop" and "range_change_pct" in f and f["range_change_pct"] >= 0:
+        wk = int(f.get("span_weeks", 2))
+        hero = {"value": f"{_num(f['range_change_pct'])}%", "unit": "",
+                "label": f"more range than the previous {'week' if wk == 1 else f'{wk} weeks'}"}
+        cards.append({"icon": "snow", "name": "Outside temperature", "value": f"{_num(f['ambA'])}→{_num(f['ambB'])} °C"})
+        cards.append({"icon": "traffic", "name": "Time stopped in traffic", "value": f"{_num(f['sgA'])}→{_num(f['sgB'])}%"})
+        say = first
     elif i == "range_drop" and "range_change_pct" in f:
         hero = {"value": f"{_num(abs(f['range_change_pct']))}%", "unit": "",
                 "label": f"{'less' if f['range_change_pct'] < 0 else 'more'} range than the previous {_num(f.get('span_weeks', 2))} weeks"}
