@@ -137,6 +137,8 @@ def notes(s, t):
 
 
 # =================================================================== 1 COVER (template slide 1)
+VIDEO_URL = "https://drive.google.com/file/d/1CVIUKPRnOoikvEpdTVas_PmqT-7-HrBp/view?usp=drive_link"
+VIDEO_SHORT = "drive.google.com/file/d/1CVIUKPRnOoikvEpdTVas_PmqT-7-HrBp"
 cover = prs.slides[0]
 for sh in cover.shapes:
     if sh.has_text_frame and sh.text_frame.text.strip().startswith("Case Study"):
@@ -150,12 +152,13 @@ for sh in cover.shapes:
         lines = [("Natural-language vehicle information on a 2-core, 2 GB, offline in-car computer", 14, True, NAVY),
                  ("Team Nexus · BITS Pilani, K K Birla Goa Campus", 13, False, NAVY),
                  ("Shreshth Singhal (Team Leader) · Shaurya Awasthi · Subhranshu Mitra", 12, False, GREY),
-                 ("Demo video: [link to add]", 11, False, TEAL)]
+                 ("Demo video: " + VIDEO_SHORT, 11, False, TEAL)]
         for i, (t, sz, b, c) in enumerate(lines):
             p = tf.paragraphs[0] if i == 0 else tf.add_paragraph()
             p.alignment = PP_ALIGN.CENTER
             r = p.add_run(); r.text = t; r.font.size = Pt(sz); r.font.bold = b; r.font.color.rgb = c; r.font.name = FONT
-notes(cover, "Cover. TO UPDATE: demo video link (and QR), final team names as registered. The code repository is private: no code link in the deck.")
+            if t.startswith("Demo video"): r.hyperlink.address = VIDEO_URL
+notes(cover, "Cover. Demo video link is clickable (Google Drive, anyone with the link can view). TO UPDATE: final team names as registered. The code repository is private: no code link in the deck.")
 
 # =================================================================== 2 CASE IN ONE READ
 s = _content
@@ -390,10 +393,11 @@ s = new_slide()
 header(s, 7, "User interaction design",
        "One spoken question, start to finish: listen, answer, prove, and guide calmly in an emergency")
 pic(s, "range_panel.png", 0.55, 2.3, w=6.55)
-vt = pic(s, "video_thumb.png", 0.55, 6.33, h=0.68)   # TO UPDATE: vt.click_action.hyperlink.address = demo video URL
+vt = pic(s, "video_thumb.png", 0.55, 6.33, h=0.68)
+vt.click_action.hyperlink.address = VIDEO_URL                         # click the thumbnail to play the demo
 text(s, 1.85, 6.33, 5.25, 0.72, [[("2 · Answer. ", {"bold": True, "color": TEAL}),
      ("One big number, the causes as cards, one tip, three follow-ups. Spoken in a warm voice, costs in ₹; the screen is "
-      "for a 2-second glance. Demo video: thumbnail at left.", {})]], size=11, color=NAVY)
+      "for a 2-second glance. Demo video: click the thumbnail at left.", {})]], size=11, color=NAVY)
 small = [("listen.png", "1 · Listen", "Tap the orb and just speak. A voice detector hears when you stop, even in traffic."),
          ("howiknow.png", "3 · Prove", "“How I know”: the data, periods and checks behind every number."),
          ("emergency.png", "4 · Emergency", "Fixed steps from cited safety sources; never generated; 112 one tap away.")]
@@ -403,8 +407,8 @@ for f, t, d in small:
     text(s, 9.95, y + 0.05, 2.85, 0.3, t, size=12.5, color=TEAL, bold=True)
     text(s, 9.95, y + 0.38, 2.85, 1.1, d, size=11, color=NAVY)
     y += 1.55
-footer(s, 7, "Real screenshots of the prototype head unit, digital-twin data. Demo video: [link to add]. Boundaries: read-only, no network, no driving functions.")
-notes(s, "Product slide. TO UPDATE: add QR/link to the demo video once recorded; consider swapping in the fine-tuned answers.")
+footer(s, 7, "Real screenshots of the prototype head unit, digital-twin data. Demo video: " + VIDEO_SHORT + ". Boundaries: read-only, no network, no driving functions.")
+notes(s, "Product slide. The thumbnail and the footer link open the demo video on Google Drive.")
 
 # =================================================================== 8 VALIDATION
 s = new_slide()
