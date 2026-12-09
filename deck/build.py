@@ -97,12 +97,36 @@ def arrow(s, x1, y1, x2, y2, color=GREY, width=1.5):
     return c
 
 
+def slim(path, w=None, h=None, dpi=220):
+    """The submission limit is 5 MB, so every picture is resized to what the slide shows (about 220 dpi) and saved
+    compactly: opaque images as JPEG, transparent ones as a 256-colour PNG. Returns an in-memory file."""
+    import io
+    from PIL import Image
+    im = Image.open(path)
+    iw, ih = im.size
+    want_w = int((w if w else h * iw / ih) * dpi)
+    if iw > want_w:
+        im = im.resize((want_w, max(1, round(ih * want_w / iw))), Image.LANCZOS)
+    buf = io.BytesIO()
+    has_alpha = im.mode in ("RGBA", "LA", "P") and (im.mode != "P" or "transparency" in im.info)
+    if has_alpha:
+        im = im.convert("RGBA")
+        if im.getchannel("A").getextrema()[0] == 255:
+            has_alpha = False
+    if has_alpha:
+        im.quantize(256, method=Image.Quantize.FASTOCTREE).save(buf, "PNG", optimize=True)
+    else:
+        im.convert("RGB").save(buf, "JPEG", quality=86, optimize=True)
+    buf.seek(0)
+    return buf
+
+
 def pic(s, f, x, y, w=None, h=None, border=True):
     if not os.path.exists(IMG + f):               # Gemini image not delivered yet: labelled placeholder
         b = box(s, x, y, w or h, h or w, fill=GREY_T, line=LINE, shape=MSO_SHAPE.OVAL if f.startswith(("journey", "persona_")) else MSO_SHAPE.ROUNDED_RECTANGLE)
         text(s, x, y + (h or w) / 2 - 0.12, w or h, 0.25, "Gemini: " + f.split(".")[0], size=7.5, color=GREY, align=PP_ALIGN.CENTER)
         return b
-    p = s.shapes.add_picture(IMG + f, Inches(x), Inches(y), Inches(w) if w else None, Inches(h) if h else None)
+    p = s.shapes.add_picture(slim(IMG + f, w, h), Inches(x), Inches(y), Inches(w) if w else None, Inches(h) if h else None)
     if border:
         p.line.color.rgb = LINE; p.line.width = Pt(0.75)
     return p
